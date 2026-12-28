@@ -318,7 +318,8 @@ function dbStore(db) {
 
 /* ===== état ===== */
 const TESTING = ls.get("bp-team") === "test";
-const S = { testMode: TESTING, me: TESTING ? (ls.get("bp-test-team") || "rouge") : ls.get("bp-team"), tab: "pont", teams: { rouge: null, bleu: null }, meta: { attacksOff: false }, butin: {}, events: [], perroOpen: false, maitreOpen: false, loaded: false, pendingScan: null, msg: null, store: null };
+const ROLE0 = TESTING ? "" : (ls.get("bp-team") || "");
+const S = { testMode: TESTING, role: TESTING ? "joueur" : ROLE0.startsWith("p-") ? "perroquet" : ROLE0 === "maitre" ? "maitre" : ROLE0 ? "joueur" : "", me: TESTING ? (ls.get("bp-test-team") || "rouge") : ROLE0.startsWith("p-") ? ROLE0.slice(2) : (ROLE0 || null), tab: "pont", teams: { rouge: null, bleu: null }, meta: { attacksOff: false }, butin: {}, events: [], perroOpen: false, maitreOpen: false, loaded: false, pendingScan: null, msg: null, store: null };
 
 function T() { return S.teams[S.me]; }
 async function patch(team, o) { const cur = { ...freshTeam(), ...(S.teams[team] || {}) }; const next = { ...cur, ...o }; S.teams[team] = next; await S.store.set("teams/" + team, next); render(); }
@@ -328,8 +329,11 @@ function currentLieu(t) { const tm = S.teams[t]; return tm && tm.step > 0 ? ROUT
 function finished(t) { return (S.teams[t]?.step || 0) >= 14; }
 
 /* ===== scan d'un QR / d'un code ===== */
+const PERRO_CODE = { rouge: "perroquet-rouge-cocorhum", bleu: "perroquet-bleu-kiki" };
 function parseCode(raw) {
   const s = String(raw || "").trim().toLowerCase().replace(/^.*#/, "").replace(/\s+/g, "-");
+  if (s === PERRO_CODE.rouge) return { perroquet: "rouge" };
+  if (s === PERRO_CODE.bleu) return { perroquet: "bleu" };
   let m = s.match(/^butin-(\d)-([a-z]+)$/);
   if (m) { const i = +m[1]; return BUTIN[i] && BUTIN[i].toLowerCase() === m[2] ? { butin: i } : null; }
   m = s.match(/^([rb])(\d\d)-([a-z]+)$/);
@@ -340,6 +344,10 @@ function parseCode(raw) {
 }
 async function scan(raw) {
   const c = parseCode(raw);
+  if (c && c.perroquet) { if (S.testMode) return toast("En mode test, le Perroquet est dans son onglet."); ls.set("bp-team", "p-" + c.perroquet); location.reload(); return; }
+  if (S.role === "perroquet") return toast("Le Perroquet ne scanne pas : c'est le téléphone de l'équipage qui scanne.");
+  if (c && c.team && !S.me) { S.me = c.team; S.role = "joueur"; ls.set("bp-team", c.team); toast("Bienvenue dans l'équipage " + (c.team === "rouge" ? "Rouge" : "Bleu") + " !"); }
+  if (c && c.butin && !S.me) return toast("Rejoignez d'abord votre équipage en scannant votre première enveloppe.");
   const t = S.me, tm = T();
   if (!c) return toast("Ce code ne veut rien dire, moussaillon.");
   if (!tm) return toast("La partie n'a pas encore commencé.");
@@ -543,18 +551,29 @@ function render() {
   $("#toastSlot").innerHTML = S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : "";
   if (!S.me) { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le Rhum du Black Pearl"; $("#hSub").textContent = "Qui ose réclamer le navire ?"; app.innerHTML = pickHtml(); $("#ov").innerHTML = ""; return; }
   if (S.me === "maitre") { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le trône du Roi"; $("#hSub").textContent = "Maître du jeu · il voit tout, il sait tout"; app.innerHTML = maitreHtml(); $("#ov").innerHTML = ""; drawQrs(); return; }
-  tabs.style.gridTemplateColumns = S.testMode ? "repeat(6,minmax(0,1fr))" : "";
+  if (S.role === "perroquet") {
+    const tp = T();
+    $("#hTitle").textContent = "Perroquet " + PERRO[S.me]; $("#hSub").textContent = "Équipage " + (S.me === "rouge" ? "Rouge" : "Bleu") + " · ne montrez pas cet écran";
+    $("#hPurse").hidden = !tp; $("#hCoins").textContent = tp ? tp.coins : 0;
+    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
+    if (!["equipage", "course", "carnet"].includes(S.tab)) S.tab = "equipage";
+    tabs.innerHTML = [["equipage", "Équipage", ICON.perroquet], ["course", "Course", ICON.course], ["carnet", "Carnet", ICON.journal]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
+    if (!tp) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
+    app.innerHTML = ({ equipage: perroHtml, course: courseHtml, carnet: carnetHtml })[S.tab](); app.dataset.tab = S.tab; $("#ov").innerHTML = ""; return;
+  }
+  tabs.style.gridTemplateColumns = S.testMode ? "repeat(5,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))";
   const tm = T();
   $("#hTitle").textContent = (S.testMode ? "Essai · " : "") + (S.me === "rouge" ? "Équipage Rouge" : "Équipage Bleu");
   $("#hSub").textContent = CAPT[S.me] + " · Perroquet " + PERRO[S.me];
   $("#hPurse").hidden = !tm; $("#hCoins").textContent = tm ? tm.coins : 0;
   tabs.hidden = false;
-  const TABS = [...(S.testMode ? [["balade", "Balade"]] : []), ["pont", "Pont"], ["indices", "Indices"], ["course", "Course"], ["carnet", "Carnet"], ["perroquet", "Perroquet"]];
+  const TABS = [...(S.testMode ? [["balade", "Balade"]] : []), ["pont", "Pont"], ["course", "Course"], ["carnet", "Carnet"], ...(S.testMode ? [["perroquet", "Perroquet"]] : [])];
+  if (!TABS.some(([k]) => k === S.tab)) S.tab = "pont";
   if (S.tab === "journal" || S.tab === "outils") S.tab = "carnet";
   if (S.tab === "arsenal") S.tab = "course";
   tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k === "carnet" ? "journal" : k === "balade" ? "map" : k]}${n}</button>`).join("");
   if (!tm) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
-  const views = { pont: pontHtml, indices: indicesHtml, balade: testHtml, course: courseHtml, carnet: carnetHtml, perroquet: perroquetHtml };
+  const views = { pont: pontHtml, indices: indicesHtml, balade: testHtml, course: courseHtml, carnet: carnetHtml, perroquet: perroHtml };
   app.innerHTML = views[S.tab](); app.dataset.tab = S.tab;
   overlays();
 }
@@ -566,19 +585,17 @@ function voyageHtml(t, tm) {
   return `<div class="voyage"><div class="lbl"><span>Route du ${t === "rouge" ? "Capitaine Barbe-Rousse" : "Capitaine Moule-Bleue"}</span><b>${tm.step} / 14</b></div><div class="trail">${dots}<span class="stop x ${fin}" title="Le coffre">X</span></div></div>`;
 }
 function pickHtml() {
-  return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Proclamation du Roi de la Mer</p><h2>Oyez, moussaillons !</h2><p class="fell" style="font-size:19px">Le Rhum Sacré du Black Pearl a disparu. L'équipage qui le retrouvera prendra la barre du navire. L'autre frottera le pont jusqu'à ce qu'il brille.</p><p class="muted small">Choisissez l'équipage de ce téléphone. Le choix reste en mémoire.</p></div>
-  <div class="pick">
-    <button class="flagbtn r" data-pick="rouge">${ICON.flag.replace('width="22" height="22"', 'width="48" height="48"')}Équipage Rouge<small>Capitaine Barbe-Rousse</small></button>
-    <button class="flagbtn b" data-pick="bleu">${ICON.flag.replace('width="22" height="22"', 'width="48" height="48"')}Équipage Bleu<small>Capitaine Moule-Bleue</small></button>
-    <button class="flagbtn m" data-pick="maitre">${ICON.lock.replace('width="22" height="22"', 'width="40" height="40"')}Maître du jeu<small>Le Roi de la Mer</small></button>
-    <button class="flagbtn m" data-pick="test" style="background:linear-gradient(#2f5f4f,#12302a);color:#f1dfb4">${ICON.map.replace('width="22" height="22"', 'width="40" height="40"')}Mode test<small>Partie d'essai avec tous les onglets</small></button>
-  </div>`;
+  return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Proclamation du Roi de la Mer</p><h2>Oyez, moussaillons !</h2><p class="fell" style="font-size:19px">Le Rhum Sacré du Black Pearl a disparu. L'équipage qui le retrouvera prendra la barre du navire. L'autre frottera le pont jusqu'à ce qu'il brille.</p></div>
+  <div class="parch"><p class="kicker">Première étape</p><h2>Rejoignez votre équipage</h2><p>Scannez le QR code de votre première enveloppe avec l'appareil photo du téléphone : il vous fait entrer dans votre équipage.</p>
+    <form id="scanForm" class="row"><input id="scanIn" placeholder="ou tapez le code, ex. b01-ancre" autocomplete="off" autocapitalize="off" aria-label="Code de l'enveloppe" style="flex:1 1 180px"><button class="team">Valider</button></form>
+    <p class="small muted" style="margin:14px 0 4px">Ou une photo du QR :</p><input type="file" accept="image/*" capture="environment" id="qrPhoto" aria-label="Photo du QR code"></div>
+  <div class="row" style="justify-content:center;margin:8px 0 20px"><button class="dark" data-pick="maitre">Maître du jeu</button><button class="dark" data-pick="test">Mode test</button></div>`;
 }
 function pontHtml() {
   const t = S.me, tm = T(), lieuN = currentLieu(t);
-  let html = voyageHtml(t, tm);
+  let html = "";
   if (tm.victoire) html += `<div class="parch" style="text-align:center"><div class="seal">${ICON.anchor}</div><h2 style="font-size:40px">Le Rhum Sacré est à vous !</h2><p class="fell" style="font-size:20px">Vous êtes désormais l'équipage du Black Pearl. Arrr !</p></div>`;
-  if (!lieuN) html += `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Avant de lever l'ancre</p><h2>Le grand départ</h2><p>D'abord le blind test. À la fin, le Roi répartit les pièces et donne la devinette qui mène aux gardiens à quatre pattes.</p><p>Là-bas, trouvez l'enveloppe de votre couleur et scannez-la.</p></div>`;
+  if (!lieuN) html += `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Le premier indice</p><h2>Le grand départ</h2><div class="enigme">« Il est caché dans le jardin. »</div><p>Trouvez votre enveloppe et scannez son QR code.</p></div>`;
   else { const st = stage(t, lieuN, tm.unlocked[lieuN]); html += stageHtml(t, lieuN, tm.unlocked[lieuN], tm.hints[st.key] || 0, "jeu"); }
   if (tm.step >= 14) html += `<div class="parch"><p class="kicker">Dernière escale</p><h2>Cap sur le coffre</h2><p>Votre dernière énigme mène au trésor. Le code du coffre se cache dans la salle secrète.</p></div>`;
   html += `<div class="parch"><p class="kicker">${tm.step >= 14 ? "Butin" : "Escale suivante ou butin"}</p><h3>Scannez un parchemin</h3><p class="small muted">Visez le QR avec l'appareil photo du téléphone, ou tapez le code écrit dessous.</p>
@@ -622,17 +639,18 @@ function boatSvg(col) {
 const chestSvg = `<svg viewBox="0 0 48 40" width="44" height="36" aria-hidden="true"><rect x="4" y="14" width="40" height="22" rx="3" fill="#7a4a1c" stroke="#2a190a" stroke-width="2"/><path d="M4 16Q24 0 44 16Z" fill="#9a5f24" stroke="#2a190a" stroke-width="2"/><rect x="21" y="16" width="6" height="8" rx="1" fill="#e7b84a" stroke="#2a190a"/><path d="M4 26H44" stroke="#e7b84a" stroke-width="2"/></svg>`;
 const fmt = (ms) => { const sec = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(sec / 60) + ":" + pad(sec % 60); };
 function laneHtml(t) {
+  const full = S.role === "perroquet" || S.me === "maitre";
   const tm = S.teams[t], col = t === "rouge" ? "#e04b3a" : "#4a8fe0";
   if (!tm) return `<div class="lane"><span class="tag">${t === "rouge" ? "Rouge" : "Bleu"}</span><span class="st">au port</span></div>`;
   const step = Math.min(14, tm.step), x = (k) => 6 + (k / 14) * 80;
   const frozen = tm.frozenUntil > now();
   const alert = frozen ? `<span class="alert">Boulet ! à l'arrêt <span class="cd" data-until="${tm.frozenUntil}">${fmt(tm.frozenUntil - now())}</span></span>` : tm.gage ? `<span class="alert">Cul sec en cours</span>` : tm.victoire ? `<span class="alert">Le coffre est ouvert !</span>` : "";
-  const buoys = Array.from({ length: 14 }, (_, k) => `<span class="buoy ${k < step ? "done" : ""}" style="left:${x(k + 1)}%"></span>`).join("");
+  const buoys = !full ? "" : Array.from({ length: 14 }, (_, k) => `<span class="buoy ${k < step ? "done" : ""}" style="left:${x(k + 1)}%"></span>`).join("");
   const waves = `<svg class="wv" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 18Q25 8 50 18T100 18T150 18T200 18T250 18T300 18T350 18T400 18V40H0Z" fill="#0f4466"/></svg><svg class="wv wv2" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 22Q25 12 50 22T100 22T150 22T200 22T250 22T300 22T350 22T400 22V40H0Z" fill="#082a40"/></svg>`;
-  return `<div class="lane ${frozen ? "frozen" : ""}" style="--c:${col}"><span class="tag">${t === "rouge" ? "Barbe-Rousse" : "Moule-Bleue"}</span><span class="st">${step}/14</span>${alert}${buoys}<span class="chest">${chestSvg}</span><span class="boat" style="left:${x(step)}%">${boatSvg(col)}</span>${waves}</div>`;
+  return `<div class="lane ${frozen ? "frozen" : ""}" style="--c:${col}"><span class="tag">${t === "rouge" ? "Barbe-Rousse" : "Moule-Bleue"}</span><span class="st">${full ? step + "/14" : step + (step > 1 ? " escales" : " escale")}</span>${alert}${buoys}<span class="chest">${chestSvg}</span><span class="boat" style="left:${x(step)}%">${boatSvg(col)}</span>${waves}</div>`;
 }
 function raceHtml() {
-  return `<div class="parch"><p class="kicker">La course au Rhum Sacré</p><h2>Où en sont les navires ?</h2><p class="small muted">Chaque parchemin scanné fait avancer le navire d'une bouée. Le premier au coffre gagne.</p>${laneHtml("rouge")}${laneHtml("bleu")}</div>`;
+  return `<div class="parch"><p class="kicker">La course au Rhum Sacré</p><h2>Où en sont les navires ?</h2><p class="small muted">Chaque parchemin scanné fait avancer le navire. Le premier au coffre gagne.</p>${laneHtml("rouge")}${laneHtml("bleu")}</div>`;
 }
 function courseHtml() {
   const t = S.me, tm = { ...freshTeam(), ...T() }, wait = tm.lastAttack + COOLDOWN - now();
@@ -660,6 +678,7 @@ function journalHtml() {
   <div class="parch"><p class="kicker">Carnet du maître d'équipage</p><h2>Alphabet des pirates</h2>${pigpenSvg()}</div>
   <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
   <div class="parch"><h2>Livre des pavillons</h2><div class="flags">${Object.keys(FLAG).map((l) => `<figure>${flagSvg(l)}<figcaption>${l}</figcaption></figure>`).join("")}</div></div>
+  ${S.role === "joueur" && !S.testMode ? `<div class="parch"><p class="kicker">Réservé au Maître du jeu</p><form id="roleForm" class="row"><input id="roleIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="flex:1 1 140px"><button class="dark">Changer de rôle</button></form></div>` : ""}
   <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
 }
 let CESAR = 0;
@@ -689,9 +708,23 @@ function outilsHtml() {
   <div class="parch"><h2>Le Morse</h2><form id="morseForm" class="row"><input id="morseIn" placeholder="Texte à jouer" aria-label="Texte en morse" style="flex:1 1 180px"><button class="team">Jouer</button></form><span id="flash" style="margin-top:12px;width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>
   <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées décodées, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Nord, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Ouest, ex. 2.44" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>`;
 }
+function perroHtml() {
+  const t = S.me, tm = { ...freshTeam(), ...T() }, l = currentLieu(t);
+  let h = `<div class="parch"><p class="kicker">Panneau du Perroquet · ne montrez pas cet écran</p><h2>${PERRO[t]} · Équipage ${t === "rouge" ? "Rouge" : "Bleu"}</h2><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div></div></div>`;
+  if (!l) h += `<div class="parch"><h3>En attente</h3><p>L'équipage n'a pas encore scanné son chien. Premier indice, sans aide : « Il est caché dans le jardin. »</p></div>`;
+  else {
+    const st = stage(t, l, tm.unlocked[l]), lvl = tm.hints[st.key] || 0;
+    h += `<p class="small" style="margin:12px 4px 0;color:#f1dfb4">Ce que lit l'équipage, avec la réponse :</p>` + stageHtml(t, l, tm.unlocked[l], 3, "perro");
+    const rows = [["key", "Indice 1", st.h[0]], ["eye", "Indice 2", st.h[1]], ["x", "Indice 3 (la réponse)", st.sealed ? st.s : "Prochaine escale : " + st.s]];
+    h += `<div class="parch"><h3>Donner un indice</h3><p class="small muted">L'équipage paie avec ses pièces, et l'indice s'affiche sur son Pont.</p>` + rows.map(([ic, n, d], i) => `<div class="shop"><span class="ic">${ICON[ic]}</span><div><b>${n}${lvl > i ? " · donné" : ""}</b><br><span class="small muted">${esc(d)}</span></div>${coinBtn(`data-buy="${i + 1}"`, HINT_PRICES[i], lvl !== i)}</div>`).join("") + `</div>`;
+  }
+  h += perroquetHtml();
+  if (!S.testMode) h += `<p><button class="dark" data-act="quit">Changer de rôle</button></p>`;
+  return h;
+}
 function perroquetHtml() {
-  const t = S.me, tm = T();
-  if (!S.perroOpen && !S.testMode) return `<div class="parch" style="text-align:center"><p class="kicker">Réservé au Perroquet</p><h2>${PERRO[t]}</h2><p>Les moussaillons regardent ailleurs. Arrr.</p><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code secret" aria-label="Code secret du Perroquet" style="max-width:200px;text-align:center"><button class="team">Ouvrir</button></form></div>`;
+  const t = S.me, tm = { ...freshTeam(), ...T() };
+  if (!S.perroOpen && !S.testMode && S.role !== "perroquet") return `<div class="parch" style="text-align:center"><p class="kicker">Réservé au Perroquet</p><h2>${PERRO[t]}</h2><p>Les moussaillons regardent ailleurs. Arrr.</p><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code secret" aria-label="Code secret du Perroquet" style="max-width:200px;text-align:center"><button class="team">Ouvrir</button></form></div>`;
   const btn = (d, n) => `<button class="${d < 0 ? "dark" : ""}" data-coins="${d}">${n}</button>`;
   return `<div class="parch"><p class="kicker">Panneau secret</p><h2>${PERRO[t]}</h2>
     ${tm.gage ? `<div class="hint sol">${esc(tm.gage)}</div><button class="team" data-act="gage">Le breuvage est fini</button>` : `<p class="small muted">Aucun Cul sec en cours.</p>`}</div>
@@ -708,7 +741,7 @@ function maitreHtml() {
     <p class="small">${l ? esc(LIEUX[l]) : "Au départ"}${flags ? " · " + esc(flags) : ""}</p>
     <div class="row"><button class="dark" data-m="${t}" data-d="-1">Escale −1</button><button class="dark" data-m="${t}" data-d="1">Escale +1</button><button data-m="${t}" data-d="unfreeze">Lever les sorts</button></div></div>`; };
   const pill = Object.keys(S.butin || {}).length;
-  return raceHtml() + `<div class="parch"><p class="kicker">Jeu 1</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div></div>
+  return `<div class="parch"><p class="kicker">Les Perroquets</p><h2>Ce téléphone devient…</h2><p class="small muted">Chaque Perroquet a son propre téléphone. Il peut aussi scanner son QR spécial.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="beperro" data-v="rouge">Perroquet Rouge</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="beperro" data-v="bleu">Perroquet Bleu</button></div></div>` + raceHtml() + `<div class="parch"><p class="kicker">Jeu 0</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10. À donner une fois les équipages formés, après le scan des chiens.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div></div>
   <div class="parch"><p class="kicker">Commandes royales</p><h2>La partie</h2><div class="row"><button class="team" data-act="new">Nouvelle partie</button><button data-act="toggleAtk">${S.meta.attacksOff ? "Autoriser les sorts" : "Interdire les sorts"}</button></div><p class="small muted">Nouvelle partie remet tout à zéro sur les deux téléphones, butin compris. Butin pillé : ${pill} sur 4.</p></div>
   ${tCard("rouge")}${tCard("bleu")}
   <div class="parch"><h2>QR codes à imprimer</h2><p class="small muted">Chaque QR ouvre l'appli sur le bon parchemin. Écrivez le code sous chaque QR, pour le cas où le scan ne marche pas.</p><div class="qr" id="qrList"></div></div>
@@ -720,6 +753,7 @@ function drawQrs() {
   const items = [];
   ["rouge", "bleu"].forEach((t) => ROUTES[t].forEach((n) => items.push({ col: t === "rouge" ? "#c0392b" : "#2f6db5", lbl: (t === "rouge" ? "Rouge" : "Bleu") + " · lieu " + n, sub: LIEUX[n], c: codeOf(t, n) })));
   [1, 2, 3, 4].forEach((i) => items.push({ col: "#e7b84a", lbl: "Butin " + i, sub: BUTIN_VAL + " pièces", c: butinCode(i) }));
+  ["rouge", "bleu"].forEach((t) => items.push({ col: "#2a190a", lbl: "Perroquet " + (t === "rouge" ? "Rouge" : "Bleu"), sub: "À garder secret", c: PERRO_CODE[t] }));
   box.innerHTML = items.map((it) => {
     let img = "";
     try { const q = qrcode(0, "M"); q.addData(CONFIG.base + "#" + it.c); q.make(); img = q.createImgTag(4, 8); } catch (e) { img = ""; }
@@ -736,7 +770,7 @@ function overlays() {
     ovTimer = setTimeout(overlays, 1000); return;
   }
   if (tm && tm.gage && !(S.tab === "perroquet" && S.perroOpen)) {
-    ov.innerHTML = `<div class="overlay"><div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Sort de l'adversaire</p><h2 style="font-size:44px">Cul sec !</h2><p>Finissez le breuvage avant de repartir. Entraide permise.</p><button class="team" data-tab="perroquet">Le Perroquet valide</button></div></div>`; return;
+    ov.innerHTML = `<div class="overlay"><div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Sort de l'adversaire</p><h2 style="font-size:44px">Cul sec !</h2><p>Finissez le breuvage avant de repartir. Entraide permise.</p>${S.testMode ? `<button class="team" data-tab="perroquet">Le Perroquet valide</button>` : `<p class="small muted">Votre Perroquet valide depuis son téléphone.</p>`}</div></div>`; return;
   }
   ov.innerHTML = "";
 }
@@ -759,7 +793,7 @@ document.addEventListener("click", async (e) => {
         render(); if (["go", "team", "next", "prev"].includes(k)) scrollTo(0, 0); return;
   }
   if (b.dataset.pick === "test") { ls.set("bp-team", "test"); location.reload(); return; }
-  if (b.dataset.pick) { S.me = b.dataset.pick; ls.set("bp-team", S.me); S.tab = S.me === "test" ? "test" : "pont"; render(); if (S.pendingScan) { const c = S.pendingScan; S.pendingScan = null; scan(c); } return; }
+  if (b.dataset.pick) { S.role = b.dataset.pick === "maitre" ? "maitre" : "joueur"; S.me = b.dataset.pick; ls.set("bp-team", S.me); S.tab = S.me === "test" ? "test" : "pont"; render(); if (S.pendingScan) { const c = S.pendingScan; S.pendingScan = null; scan(c); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.msg = null; render(); scrollTo(0, 0); return; }
   if (b.dataset.buy) return buyHint(+b.dataset.buy);
   if (b.dataset.atk) return attack(b.dataset.atk);
@@ -777,7 +811,8 @@ document.addEventListener("click", async (e) => {
   if (a === "blind") { const w = b.dataset.w, l = other(w); for (const [tt, n] of [[w, 20], [l, 10]]) { const cur = { ...freshTeam(), ...(S.teams[tt] || {}) }; await patch(tt, { coins: cur.coins + n }); } log(`Blind test : ${CAPT[w]} gagne 20 pièces, ${CAPT[l]} en reçoit 10.`); return toast("Pièces du blind test distribuées."); }
   if (a === "victoire") { await patch(t, { victoire: true }); log(`${CAPT[t]} a ouvert le coffre ! Le Rhum Sacré est à eux !`, t); S.tab = "pont"; return render(); }
   if (a === "lock") { S.perroOpen = false; return render(); }
-  if (a === "quit" && S.testMode) { ls.set("bp-team", ""); location.reload(); return; }
+  if (a === "quit" && (S.testMode || S.role === "perroquet")) { ls.set("bp-team", ""); location.reload(); return; }
+  if (a === "beperro") { ls.set("bp-team", "p-" + b.dataset.v); location.reload(); return; }
   if (a === "quit") { S.me = null; S.maitreOpen = false; ls.set("bp-team", ""); return render(); }
   if (a === "new") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer la remise à zéro"; return; } await S.store.set("teams/rouge", freshTeam()); await S.store.set("teams/bleu", freshTeam()); await S.store.set("game/meta", { attacksOff: false }); await S.store.set("game/butin", {}); log("Le Roi de la Mer a lancé une nouvelle partie !"); return; }
   if (a === "toggleAtk") { await S.store.set("game/meta", { attacksOff: !S.meta.attacksOff }); return; }
@@ -786,6 +821,7 @@ document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
   if (f.id === "scanForm") { scan($("#scanIn").value); return; }
+  if (f.id === "roleForm") { if ($("#roleIn").value.trim() === CONFIG.pins.maitre) { ls.set("bp-team", ""); location.reload(); } else toast("Mauvais code."); return; }
   if (f.id === "pwForm") { tryPassword($("#pwIn").value); return; }
   if (f.id === "tpwForm") { if (norm($("#tpwIn").value) === norm(PORTAIL.pw)) { TS.unlocked[TS.team + "-4"] = true; render(); } else toast("Le sceau résiste. Ce n'est pas le bon code."); return; }
   if (f.id === "pinForm") {
@@ -814,7 +850,7 @@ function readHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h || !parseCode(h)) return;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-  if (S.me && S.me !== "maitre" && S.loaded) scan(h); else S.pendingScan = h;
+  if (S.loaded && S.me !== "maitre") scan(h); else S.pendingScan = h;
 }
 addEventListener("hashchange", readHash);
 setInterval(() => { let done = false; document.querySelectorAll(".cd").forEach((el) => { const left = +el.dataset.until - now(); el.textContent = fmt(left); if (left <= 0) done = true; }); if (done) render(); }, 1000);
@@ -822,7 +858,7 @@ setInterval(() => { let done = false; document.querySelectorAll(".cd").forEach((
 /* ===== démarrage ===== */
 function start(store) {
   S.store = store;
-  ["rouge", "bleu"].forEach((t) => store.watch("teams/" + t, (d) => { S.teams[t] = d ? { ...freshTeam(), ...d } : null; S.loaded = true; render(); if (S.pendingScan && S.me && S.me !== "maitre" && S.teams[S.me]) { const c = S.pendingScan; S.pendingScan = null; scan(c); } }));
+  ["rouge", "bleu"].forEach((t) => store.watch("teams/" + t, (d) => { S.teams[t] = d ? { ...freshTeam(), ...d } : null; S.loaded = true; render(); if (S.pendingScan && S.me !== "maitre" && S.loaded) { const c = S.pendingScan; S.pendingScan = null; scan(c); } }));
   store.watch("game/meta", (d) => { S.meta = d || { attacksOff: false }; render(); });
   store.watch("game/butin", (d) => { S.butin = d || {}; if (S.me === "maitre") render(); });
   store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || S.tab === "carnet" || S.tab === "course") render(); });
