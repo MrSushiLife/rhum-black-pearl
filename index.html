@@ -242,8 +242,7 @@ function stageHtml(team, lieu, unlocked, lvl, mode) {
   else if (st.t) body += `<p class="small muted">${esc(st.t)}</p>`;
   if (st.sealed) body += `<p class="kicker" style="margin-top:14px">${ICON.lock} Second code</p><form id="${mode === "test" ? "tpwForm" : "pwForm"}" class="row"><input id="${mode === "test" ? "tpwIn" : "pwIn"}" inputmode="numeric" placeholder="Second code" autocomplete="off" aria-label="Second code du portail" style="flex:1 1 180px"><button class="team">Déverrouiller</button></form>`;
   const hints = (lvl >= 1 ? `<div class="hint"><b>Indice 1</b> · ${esc(st.h[0])}</div>` : "") + (lvl >= 2 ? `<div class="hint"><b>Indice 2</b> · ${esc(st.h[1])}</div>` : "") + (lvl >= 3 ? `<div class="hint sol">${st.sealed ? esc(st.s) : "Prochaine escale : " + esc(st.s)}</div>` : "");
-  const dg = DIG[team + "-" + lieu];
-  const digit = dg ? `<div class="hint"><b>Chiffre du coffre</b> · le ${ORD[dg[0]]} chiffre est <b>${dg[1]}</b></div>` : "";
+  const digit = "";
   return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Lieu ${lieu} · ${esc(LIEUX[lieu])}</p><h2>${esc(st.n)}</h2>${body}${digit}${hints}</div>`;
 }
 
@@ -324,8 +323,7 @@ async function scan(raw) {
   const route = ROUTES[t], idx = route.indexOf(c.n);
   if (idx < tm.step) { S.tab = "pont"; return toast("Vous êtes déjà passés ici."); }
   if (idx !== tm.step) return toast("Le Roi n'aime pas les tricheurs : ce n'est pas encore votre prochaine escale.");
-  const digits = { ...tm.digits }, dg = DIG[t + "-" + c.n];
-  if (dg) digits[dg[0]] = dg[1];
+  const digits = { ...tm.digits };
   const o = { step: tm.step + 1, digits, pending: [] };
   const pend = tm.pending || [];
   const boulets = pend.filter((p) => p.k === "boulet").length;
@@ -555,7 +553,7 @@ function pontHtml() {
   if (tm.victoire) html += `<div class="parch" style="text-align:center"><div class="seal">${ICON.anchor}</div><h2 style="font-size:40px">Le Rhum Sacré est à vous !</h2><p class="fell" style="font-size:20px">Vous êtes désormais l'équipage du Black Pearl. Arrr !</p></div>`;
   if (!lieuN) html += `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Avant de lever l'ancre</p><h2>Le grand départ</h2><p>D'abord le blind test. À la fin, le Roi répartit les pièces et donne la devinette qui mène aux gardiens à quatre pattes.</p><p>Là-bas, trouvez l'enveloppe de votre couleur et scannez-la.</p></div>`;
   else { const st = stage(t, lieuN, tm.unlocked[lieuN]); html += stageHtml(t, lieuN, tm.unlocked[lieuN], tm.hints[st.key] || 0, "jeu"); }
-  if (tm.step >= 14) html += `<div class="parch"><p class="kicker">Dernière escale</p><h2>Cap sur le coffre</h2><p>Votre dernière énigme mène au trésor. Le 4e chiffre est sur le coffre : comptez bien les têtes de mort, toutes.</p></div>`;
+  if (tm.step >= 14) html += `<div class="parch"><p class="kicker">Dernière escale</p><h2>Cap sur le coffre</h2><p>Votre dernière énigme mène au trésor. Le code du coffre se cache dans la salle secrète.</p></div>`;
   html += `<div class="parch"><p class="kicker">${tm.step >= 14 ? "Butin" : "Escale suivante ou butin"}</p><h3>Scannez un parchemin</h3><p class="small muted">Visez le QR avec l'appareil photo du téléphone, ou tapez le code écrit dessous.</p>
     <form id="scanForm" class="row"><input id="scanIn" placeholder="ex. r02-sabre" autocomplete="off" autocapitalize="off" aria-label="Code du parchemin" style="flex:1 1 180px"><button class="team">Valider</button></form>
     <p class="small muted" style="margin:14px 0 4px">Ou une photo du QR :</p><input type="file" accept="image/*" capture="environment" id="qrPhoto" aria-label="Photo du QR code"></div>`;
@@ -599,7 +597,7 @@ function arsenalHtml() {
 }
 function journalHtml() {
   const tm = S.me === "test" ? { digits: { 1: 1, 2: 7, 3: 1 } } : T();
-  return `<div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Code du cadenas</h2><div class="digits">${[1, 2, 3, 4].map((i) => `<span>${i === 4 ? "?" : tm.digits[i] ?? "·"}</span>`).join("")}</div><p class="small muted">Le 4e chiffre est sur le coffre lui-même.</p></div>
+  return `<div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Le code du cadenas</h2><p>Il ne se gagne pas en route : il se cache dans la salle secrète du Roi.</p></div>
   <div class="parch"><p class="kicker">Carnet du maître d'équipage</p><h2>Alphabet des pirates</h2>${pigpenSvg()}</div>
   <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
   <div class="parch"><h2>Livre des pavillons</h2><div class="flags">${Object.keys(FLAG).map((l) => `<figure>${flagSvg(l)}<figcaption>${l}</figcaption></figure>`).join("")}</div></div>
@@ -626,7 +624,7 @@ function maitreHtml() {
   if (!S.maitreOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Accès royal</p><h2>Le trône du Roi</h2><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="max-width:200px;text-align:center"><button>Entrer</button></form></div><p><button class="dark" data-act="quit">Changer d'équipage</button></p>`;
   const tCard = (t) => { const tm = S.teams[t], c = t === "rouge" ? "#c0392b" : "#2f6db5"; if (!tm) return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}</h3><p>Pas encore lancé.</p></div>`; const l = currentLieu(t);
     const flags = [tm.riposte ? "Riposte armée" : "", (tm.pending || []).length ? (tm.pending || []).map((p) => p.k === "boulet" ? "Boulet en attente" : "Cul sec en attente").join(", ") : "", tm.frozenUntil > now() ? "à l'arrêt" : "", tm.gage ? "Cul sec en cours" : ""].filter(Boolean).join(" · ");
-    return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}${tm.victoire ? " · victoire !" : ""}</h3><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div><div><b>${[1, 2, 3].map((i) => tm.digits[i] ?? "·").join(" ")}</b><span class="small muted">chiffres</span></div></div>
+    return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}${tm.victoire ? " · victoire !" : ""}</h3><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div></div>
     <p class="small">${l ? esc(LIEUX[l]) : "Au départ"}${flags ? " · " + esc(flags) : ""}</p>
     <div class="row"><button class="dark" data-m="${t}" data-d="-1">Escale −1</button><button class="dark" data-m="${t}" data-d="1">Escale +1</button><button data-m="${t}" data-d="unfreeze">Lever les sorts</button></div></div>`; };
   const pill = Object.keys(S.butin || {}).length;
