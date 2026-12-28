@@ -206,7 +206,7 @@ const DEST = {
   14: { n: "Devinette", t: "« Début de la dernière ligne droite. Voiture dans un seul sens : vous pourrez la prendre… »", h: ["Cherchez un panneau de sens unique.", "Route de Kermoisan × rue du Calvaire."], s: "Route de Kermoisan × rue du Calvaire" },
   15: { n: "Le cryptogramme", code: "24 · 26 · 8 · 8 · 22 · 7 · 7 · 22", t: "Chaque nombre cache une lettre. Le Roi compte à l'envers.", h: ["Chaque nombre est une lettre de l'alphabet.", "Le Roi compte à l'envers : Z = 1, A = 26."], s: "CASSETTE : la K7 du grenier" }
 };
-const PORTAIL = { n: "Le portail du Roi", t: "Le portail obéit au code écrit sur votre parchemin. Entrez. Le second code se cache dans la case notée sur la carte du Roi. Tapez-le ici pour découvrir votre prochaine énigme.", pw: "010127", h: ["Le second code est caché dans la propriété, dans la case notée sur la carte.", "Lignes = chiffres sur le côté, colonnes = lettres en bas."], s: "Le second code est 010127" };
+const PORTAIL = { n: "Le portail du Roi", t: "Le portail obéit au code écrit sur votre parchemin. Entrez. Le second code se cache en case I7 de la carte du Roi. Tapez-le ici pour découvrir votre prochaine énigme.", pw: "010127", h: ["Colonne I = la lettre en bas de la carte, ligne 7 = le chiffre sur le côté.", "La case I7 tombe sur l'étang : approchez-vous de l'eau."], s: "Le second code est 010127" };
 const DIG = { "rouge-4": [1, 1], "bleu-4": [3, 1], "rouge-8": [2, 7], "bleu-8": [2, 7], "rouge-12": [3, 1], "bleu-12": [1, 1] };
 const ORD = { 1: "1er", 2: "2e", 3: "3e" };
 const nextOf = (team, lieu) => { const r = ROUTES[team], i = r.indexOf(lieu); return i < r.length - 1 ? r[i + 1] : 15; };
