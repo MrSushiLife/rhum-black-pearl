@@ -3,7 +3,7 @@
 Appli de la chasse au trésor pirate (2 équipages, Rouge et Bleu, chacun avec son Perroquet).
 
 - **Jouer** : l'équipage scanne le QR de son premier parchemin (celui du chien) : l'appli le range dans sa couleur. Ensuite, chaque QR scanné ouvre l'énigme suivante.
-- **Perroquets** : chacun scanne son QR secret avec son propre téléphone. Il voit l'énigme en cours, la réponse, et donne les indices payants.
+- **Perroquets** : chacun scanne son QR secret avec son propre téléphone. Il voit l'énigme en cours et la réponse. Il ne donne pas d'indice : il répond par oui ou par non, 5 fois dans toute la partie.
 - **Maître du jeu** : depuis l'accueil, « Maître du jeu », puis le code. Les Perroquets ont les mêmes commandes dans leur onglet « Trône ». « Nouvelle partie » remet tout à zéro.
 - **Mode test** : depuis l'accueil, « Mode test » pour parcourir toutes les énigmes sans rien enregistrer.
 - **Réglages** : en haut du script dans `index.html` (`CONFIG`) : codes secrets, message sonore, coordonnées GPS.

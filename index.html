@@ -199,6 +199,7 @@ const ROUTES = { rouge: [1,2,3,4,5,6,7,8,9,10,11,12,13,14], bleu: [1,14,13,12,11
 const CAPT = { rouge: "Capitaine Barbe-Rousse", bleu: "Capitaine Moule-Bleue" };
 const PERRO = { rouge: "Coco-Rhum", bleu: "Kiki-Tempête" };
 const HINT_PRICES = [5, 7, 10];
+const QUESTIONS = 5; /* réponses par oui ou par non du Perroquet, pour toute la partie */
 const ATTACKS = [
   { id: "boulet", n: "Boulet de canon", p: 10, d: "L'équipe adverse reste 5 minutes à l'arrêt à sa prochaine enveloppe. Autant qu'on veut." },
   { id: "culsec", n: "Cul sec", p: 10, d: "À sa prochaine enveloppe, l'équipe adverse finit un breuvage avant de repartir. 1 fois par partie." },
@@ -278,7 +279,8 @@ function stageHtml(team, lieu, unlocked, lvl, mode) {
   if (st.sealed) body += `<p class="kicker" style="margin-top:14px">${ICON.lock} Second code</p><form id="${mode === "test" ? "tpwForm" : "pwForm"}" class="row"><input id="${mode === "test" ? "tpwIn" : "pwIn"}" inputmode="numeric" placeholder="Second code" autocomplete="off" aria-label="Second code du portail" style="flex:1 1 180px"><button class="team">Déverrouiller</button></form>`;
   const hints = (lvl >= 1 ? `<div class="hint"><b>Indice 1</b> · ${esc(st.h[0])}</div>` : "") + (lvl >= 2 ? `<div class="hint"><b>Indice 2</b> · ${esc(st.h[1])}</div>` : "") + (lvl >= 3 ? `<div class="hint sol">${st.sealed ? esc(st.s) : "Prochaine escale : " + esc(st.s)}</div>` : "");
   const kick = mode === "jeu" ? `Escale ${ROUTES[team].indexOf(lieu) + 1} · ${esc(LIEUX[lieu])}` : `Lieu ${lieu} · ${esc(LIEUX[lieu])}`;
-  const ask = mode === "jeu" && lvl < 3 ? `<p class="small muted" style="margin:12px 0 0">Bloqués ? Votre Perroquet vend des indices : ${HINT_PRICES.join(", puis ")} pièces.</p>` : "";
+  const qLeft = Math.max(0, QUESTIONS - ((S.teams[team] && S.teams[team].questions) || 0));
+  const ask = mode === "jeu" ? `<p class="small muted" style="margin:12px 0 0">Bloqués ? Votre Perroquet répond par oui ou par non, ${QUESTIONS} fois dans toute la partie. ${qLeft ? `Il lui en reste ${qLeft}.` : "Il n'en a plus : débrouillez-vous !"}</p>` : "";
   return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">${kick}</p><h2>${esc(st.n)}</h2>${body}${hints}${ask}</div>`;
 }
 
@@ -292,7 +294,7 @@ const butinCode = (i) => "butin-" + BUTIN[i].toLowerCase();
 const other = (t) => (t === "rouge" ? "bleu" : "rouge");
 const now = () => Date.now();
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-const freshTeam = () => ({ coins: 0, step: 0, hints: {}, unlocked: {}, digits: {}, pending: [], frozenUntil: 0, gage: null, lastAttack: 0, riposte: false, riposteUsed: false, culsecUsed: false, victoire: false });
+const freshTeam = () => ({ coins: 0, questions: 0, step: 0, hints: {}, unlocked: {}, digits: {}, pending: [], frozenUntil: 0, gage: null, lastAttack: 0, riposte: false, riposteUsed: false, culsecUsed: false, victoire: false });
 
 /* ===== stockage : partagé (Firebase ou Claude) ou local ===== */
 /* écritures partielles : INC ajoute, PUSH ajoute à une liste, PULL retire d'une liste. Deux téléphones peuvent écrire en même temps sans s'écraser. */
@@ -673,12 +675,12 @@ function carnetHtml() {
 function perroHtml() {
   const t = S.me, tm = { ...freshTeam(), ...T() }, l = currentLieu(t);
   let h = `<div class="parch"><p class="kicker">Panneau du Perroquet · ne montrez pas cet écran</p><h2>${PERRO[t]} · Équipage ${t === "rouge" ? "Rouge" : "Bleu"}</h2><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div></div></div>`;
+  const q = tm.questions || 0, left = Math.max(0, QUESTIONS - q);
+  h += `<div class="parch"><p class="kicker">La règle du Perroquet</p><h3>Questions oui / non</h3><p class="small muted">${QUESTIONS} réponses par oui ou par non dans toute la partie, toujours vraies. Le reste du temps : des âneries.</p><div class="stats"><div><b>${left}</b><span class="small muted">restantes sur ${QUESTIONS}</span></div></div><div class="row"><button class="team" data-act="question" ${left ? "" : "disabled"}>J'ai répondu à une question</button><button class="dark" data-act="unquestion" ${q ? "" : "disabled"}>Annuler la dernière</button></div></div>`;
   if (!l) h += `<div class="parch"><h3>En attente</h3><p>L'équipage n'a pas encore scanné son chien. Premier indice, sans aide : « Il est caché dans le jardin. »</p></div>`;
   else {
     const st = stage(t, l, tm.unlocked[l]), lvl = tm.hints[st.key] || 0;
-    h += `<p class="small" style="margin:12px 4px 0;color:#f1dfb4">Ce que lit l'équipage, avec la réponse :</p>` + stageHtml(t, l, tm.unlocked[l], 3, "perro");
-    const rows = [["key", "Indice 1", st.h[0]], ["eye", "Indice 2", st.h[1]], ["x", "Indice 3 (la réponse)", st.sealed ? st.s : "Prochaine escale : " + st.s]];
-    h += `<div class="parch"><h3>Donner un indice</h3><p class="small muted">L'équipage paie avec ses pièces, et l'indice s'affiche sur son Pont.</p>` + rows.map(([ic, n, d], i) => `<div class="shop"><span class="ic">${ICON[ic]}</span><div><b>${n}${lvl > i ? " · donné" : ""}</b><br><span class="small muted">${esc(d)}</span></div>${coinBtn(`data-buy="${i + 1}"`, HINT_PRICES[i], lvl !== i)}</div>`).join("") + `</div>`;
+    h += `<p class="small" style="margin:12px 4px 0;color:#f1dfb4">Ce que lit l'équipage, avec la réponse (pour répondre juste) :</p>` + stageHtml(t, l, tm.unlocked[l], 3, "perro");
   }
   h += perroquetHtml();
   if (!S.testMode) h += `<p><button class="dark" data-act="quit">Changer de rôle</button></p>`;
@@ -699,7 +701,7 @@ function maitreHtml() {
   if (!S.maitreOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Accès royal</p><h2>Le trône du Roi</h2><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="max-width:200px;text-align:center"><button>Entrer</button></form></div><p><button class="dark" data-act="quit">Changer de rôle</button></p>`;
   const tCard = (t) => { const tm = S.teams[t], c = t === "rouge" ? "#c0392b" : "#2f6db5"; if (!tm) return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}</h3><p>Pas encore lancé.</p></div>`; const l = currentLieu(t);
     const flags = [tm.riposte ? "Riposte armée" : "", (tm.pending || []).length ? (tm.pending || []).map((p) => p.k === "boulet" ? "Boulet en attente" : "Cul sec en attente").join(", ") : "", tm.frozenUntil > now() ? "à l'arrêt" : "", tm.gage ? "Cul sec en cours" : ""].filter(Boolean).join(" · ");
-    return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}${tm.victoire ? " · victoire !" : ""}</h3><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div></div>
+    return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}${tm.victoire ? " · victoire !" : ""}</h3><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div><div><b>${Math.max(0, QUESTIONS - (tm.questions || 0))}</b><span class="small muted">questions</span></div></div>
     <p class="small">${l ? esc(LIEUX[l]) : "Au départ"}${flags ? " · " + esc(flags) : ""}</p>
     <div class="row"><button class="dark" data-m="${t}" data-d="-1">Escale −1</button><button class="dark" data-m="${t}" data-d="1">Escale +1</button><button data-m="${t}" data-d="unfreeze">Lever les sorts</button></div></div>`; };
   const pill = Object.keys(S.butin || {}).length;
@@ -772,6 +774,8 @@ document.addEventListener("click", async (e) => {
   if (a === "cesar") { CESAR = (CESAR + +b.dataset.d + 26) % 26; $("#cesarRows").innerHTML = cesarRows(); return; }
   const t = S.me, tm = T();
   if (a === "morse") return playMorse(b.dataset.text);
+  if (a === "question") { const q = (tm && tm.questions) || 0; if (q >= QUESTIONS) return; await patch(t, { questions: INC(1) }); log(`${PERRO[t]} a répondu à une question par oui ou par non (${QUESTIONS - q - 1} restante${QUESTIONS - q - 1 > 1 ? "s" : ""}).`, t); return; }
+  if (a === "unquestion") { if (!tm || !tm.questions) return; await patch(t, { questions: INC(-1) }); return; }
   if (a === "gage") { await patch(t, { gage: null }); log(`${CAPT[t]} a fini son cul sec. Cap au large !`, t); return toast("Cul sec validé. En route !"); }
   if (a === "blind") { if (S.meta.blind) return; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer : " + (b.dataset.w === "rouge" ? "Rouge" : "Bleu") + " gagne"; return; } const w = b.dataset.w, l = other(w); S.meta = { ...S.meta, blind: w }; S.store.set("game/meta", S.meta); await patch(w, { coins: INC(20) }); await patch(l, { coins: INC(10) }); log(`Blind test : ${CAPT[w]} gagne 20 pièces, ${CAPT[l]} en reçoit 10.`); return toast("Pièces du blind test distribuées."); }
   if (a === "victoire") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer : le coffre est ouvert"; return; } await patch(t, { victoire: true }); log(`${CAPT[t]} a ouvert le coffre ! Le Rhum Sacré est à eux !`, t); S.tab = "pont"; return render(); }
