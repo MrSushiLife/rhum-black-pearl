@@ -168,7 +168,7 @@ const CONFIG = {
   base: "https://mrsushilife.github.io/rhum-black-pearl/", // lien de l'appli, pour les QR codes
   pins: { rouge: "1111", bleu: "2222", maitre: "0000" }, // codes secrets des Perroquets et du Maître
   audio4: "audio/lieu4.mp3", // message sonore du lieu 4 : vide = le Perroquet le fait écouter depuis son téléphone ; ou un lien vers un fichier ou une vidéo
-  gps9: "", // ex. "N 47.2721 · O 2.4812" : affiché sur le parchemin qui mène au lieu 9
+  gps9: "N 47,27062° · O 2,44980°", // affiché sur le parchemin qui mène au lieu 9
   firebase: null // pour relier les téléphones hors de Claude : coller ici la config Firebase { apiKey, authDomain, projectId, ... }
 };
 
@@ -624,7 +624,7 @@ function carnetHtml() {
     <div id="cesarRows">${cesarRows()}</div></div>
   <div class="parch"><h2>Alphabet des pirates</h2>${pigpenSvg()}</div>
   <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
-  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées du parchemin, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Latitude, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Longitude, ex. -2.48" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>
+  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées du parchemin, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Nord, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Ouest, ex. 2.44" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>
   <div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Le code du cadenas</h2><p>Il ne se gagne pas en route : il se cache dans la salle secrète du Roi.</p></div>
   <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
 }
@@ -636,7 +636,7 @@ function outilsHtml() {
   <div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Longue-vue</h2><p class="small muted">Photographiez un parchemin : le filtre rouge efface les gribouillis rouges et révèle le message caché.</p>
     <input type="file" accept="image/*" capture="environment" id="lvIn" aria-label="Photo pour la Longue-vue"><canvas id="lvCanvas" width="0" height="0"></canvas></div>
   <div class="parch"><h2>Le Morse</h2><form id="morseForm" class="row"><input id="morseIn" placeholder="Texte à jouer" aria-label="Texte en morse" style="flex:1 1 180px"><button class="team">Jouer</button></form><span id="flash" style="margin-top:12px;width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>
-  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées décodées, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Latitude, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Longitude, ex. -2.48" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>`;
+  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées décodées, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Nord, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Ouest, ex. 2.44" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>`;
 }
 function perroquetHtml() {
   const t = S.me, tm = T();
@@ -743,7 +743,8 @@ document.addEventListener("submit", async (e) => {
   if (f.id === "coinForm") { const n = parseInt($("#coinIn").value, 10); if (!n) return; const tm = T(); await patch(S.me, { coins: Math.max(0, tm.coins + n) }); log(`${PERRO[S.me]} a crédité ${n} pièce(s) à ${CAPT[S.me]}.`, S.me); return; }
   if (f.id === "morseForm") { playMorse($("#morseIn").value); return; }
   if (f.id === "gpsForm") {
-    const la = parseFloat($("#gpsLat").value.replace(",", ".")), lo = parseFloat($("#gpsLon").value.replace(",", "."));
+    const la = parseFloat($("#gpsLat").value.replace(",", ".").replace(/[^0-9.\-]/g, "")); let lo = parseFloat($("#gpsLon").value.replace(",", ".").replace(/[^0-9.\-]/g, ""));
+    if (lo > 0) lo = -lo; /* ici on est à l'ouest de Greenwich : O 2,44980 = -2.44980 */
     const out = $("#gpsOut");
     if (isNaN(la) || isNaN(lo)) { out.textContent = "Coordonnées incomplètes."; return; }
     out.innerHTML = `<a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Ouvrir le cap ${la}, ${lo} dans la carte</a>`;
