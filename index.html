@@ -50,9 +50,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .hero .txt .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hero h1{font-size:clamp(30px,8vw,48px);color:#fbefd2;text-shadow:0 3px 0 #000a;margin:0}
 .hero .sub{font-size:15px;color:#d7c9a8;text-shadow:0 1px 2px #000}
-.coin{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#fff1b3,#e7b84a 45%,#9a6b14);border:3px solid #7a5310;box-shadow:0 4px 0 #3d2905,0 0 0 4px #e7b84a55;color:#3b2405}
-.coin b{display:block;font-family:"Pirata One",serif;font-size:34px;font-weight:400;line-height:.9}
-.coin span{font-size:11px;font-weight:800;text-transform:lowercase}
+.purse{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:-6px}
+.purse .dbl{position:relative;width:80px;height:80px;filter:drop-shadow(0 4px 0 #241502) drop-shadow(0 8px 12px #000a)}
+.purse .dbl svg{position:absolute;inset:0;width:100%;height:100%}
+.purse .dbl b{position:absolute;inset:0;display:grid;place-items:center;padding-top:3px;font-family:"Pirata One",serif;font-weight:400;font-size:33px;line-height:1;color:#6a4206;text-shadow:0 1px 0 #fff4c2,0 -1px 0 #4a2d03;font-variant-numeric:lining-nums}
+.purse span{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f3d78a;background:#081624d9;border:1px solid #e7b84a55;padding:1px 8px;border-radius:20px;white-space:nowrap;position:relative;z-index:1}
 .wave{animation:sway 6s ease-in-out infinite alternate}
 .wave2{animation:sway 8s ease-in-out infinite alternate-reverse}
 .bob{animation:bob 4s ease-in-out infinite;transform-origin:200px 170px}
@@ -63,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <header class="hero">
   <div class="txt"><div class="wrap">
     <div><h1 id="hTitle">Le Rhum du Black Pearl</h1><div class="sub" id="hSub">Le navire se prépare…</div></div>
-    <div class="coin" id="hPurse" hidden><div><b id="hCoins">0</b><span>pièces d'or</span></div></div>
+    <div class="purse" id="hPurse" hidden><div class="dbl"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ><defs><radialGradient id="dbFH" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#fff9d8"/><stop offset=".22" stop-color="#f8dd86"/><stop offset=".58" stop-color="#dfa83c"/><stop offset="1" stop-color="#9e6910"/></radialGradient><linearGradient id="dbEH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeaa6"/><stop offset=".42" stop-color="#cf952c"/><stop offset="1" stop-color="#6a4207"/></linearGradient></defs><path d="M99.20 50.00L99.22 53.44L98.80 56.86L97.96 60.19L96.81 63.42L95.50 66.56L94.12 69.64L92.71 72.71L91.20 75.74L89.49 78.69L87.48 81.45L85.14 83.93L82.51 86.11L79.69 88.01L76.77 89.69L73.79 91.21L70.78 92.60L67.71 93.84L64.58 94.88L61.40 95.71L58.17 96.36L54.93 96.87L51.65 97.31L48.34 97.66L44.97 97.84L41.58 97.75L38.22 97.26L34.95 96.33L31.81 95.01L28.82 93.43L25.91 91.72L23.04 89.97L20.18 88.16L17.37 86.24L14.69 84.10L12.24 81.68L10.09 78.99L8.26 76.08L6.72 73.01L5.41 69.85L4.33 66.62L3.48 63.34L2.91 60.01L2.63 56.66L2.63 53.31L2.80 50.00L3.06 46.72L3.34 43.44L3.67 40.15L4.15 36.85L4.91 33.59L6.05 30.43L7.59 27.45L9.45 24.66L11.50 22.03L13.63 19.48L15.79 16.97L18.01 14.47L20.34 12.04L22.86 9.77L25.59 7.73L28.52 5.96L31.60 4.46L34.79 3.20L38.08 2.18L41.43 1.42L44.85 1.00L48.29 0.96L51.70 1.31L55.05 1.97L58.32 2.81L61.54 3.72L64.74 4.65L67.93 5.63L71.07 6.79L74.11 8.24L76.95 10.05L79.53 12.20L81.88 14.60L84.04 17.13L86.09 19.72L88.08 22.33L90.01 25.00L91.83 27.76L93.48 30.64L94.91 33.65L96.14 36.77L97.20 39.97L98.10 43.24L98.79 46.59Z" fill="#4a2e04"/><path d="M97.37 50.00L97.27 53.31L96.79 56.58L95.97 59.77L94.88 62.87L93.66 65.89L92.36 68.86L91.02 71.81L89.55 74.71L87.87 77.52L85.90 80.12L83.62 82.47L81.08 84.52L78.37 86.32L75.59 87.94L72.77 89.44L69.92 90.85L67.03 92.14L64.06 93.27L61.02 94.21L57.93 94.95L54.79 95.53L51.61 95.97L48.38 96.28L45.13 96.38L41.86 96.19L38.62 95.63L35.48 94.68L32.47 93.39L29.57 91.88L26.76 90.25L23.98 88.58L21.23 86.83L18.53 84.95L15.99 82.84L13.70 80.46L11.71 77.82L10.05 74.97L8.65 71.99L7.47 68.94L6.47 65.84L5.65 62.72L5.05 59.55L4.68 56.37L4.54 53.18L4.57 50.00L4.70 46.83L4.90 43.66L5.20 40.48L5.68 37.29L6.45 34.15L7.59 31.12L9.08 28.24L10.85 25.54L12.80 22.97L14.81 20.47L16.86 18.00L18.98 15.55L21.24 13.19L23.69 11.00L26.37 9.07L29.24 7.44L32.26 6.10L35.38 5.01L38.57 4.17L41.81 3.56L45.09 3.24L48.37 3.23L51.62 3.53L54.83 4.09L57.97 4.80L61.07 5.59L64.16 6.42L67.23 7.35L70.25 8.47L73.16 9.89L75.87 11.64L78.36 13.70L80.63 15.98L82.75 18.37L84.79 20.81L86.79 23.27L88.74 25.79L90.59 28.42L92.25 31.19L93.67 34.10L94.86 37.14L95.82 40.26L96.58 43.45L97.11 46.71Z" fill="url(#dbEH)"/><circle cx="50" cy="50" r="42.3" fill="none" stroke="#7a500b" stroke-width="3.4" stroke-dasharray="1.15 1.55"/><circle cx="50" cy="50" r="38.6" fill="url(#dbFH)" stroke="#86570d" stroke-width="1.3"/><circle cx="50" cy="50" r="35.2" fill="none" stroke="#b27d1d" stroke-width="2.3" stroke-dasharray="0.01 4.15" stroke-linecap="round"/><ellipse cx="36" cy="29" rx="15" ry="7.5" fill="#fffbe8" opacity=".42" transform="rotate(-30 36 29)"/></svg><b id="hCoins">0</b></div><span>pièces d'or</span></div>
   </div></div>
   <svg class="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8dc"/><stop offset=".7" stop-color="#f1dfa8"/><stop offset="1" stop-color="#f1dfa8" stop-opacity="0"/></radialGradient></defs>
@@ -95,6 +97,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   </svg>
 </header>
 <div class="banner" id="modeBanner" hidden></div>
+<div class="banner" id="netBanner" hidden>Pas de réseau : l'appli garde vos actions et les envoie dès que le réseau revient.</div>
 
 <style>
 .voyage{margin:16px 0 0;padding:14px 12px 10px;border-radius:14px;background:#0a1e2fcc;border:1px solid #e7b84a44}
@@ -110,14 +113,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .enigme{font-family:"IM Fell English",Georgia,serif;font-size:23px;line-height:1.35;margin:12px 0;padding:14px 16px;background:#fff8e4aa;border-radius:8px;border-left:5px solid var(--team);overflow-wrap:anywhere}
 .hint{border-left:4px solid var(--gold2);padding:8px 12px;margin:10px 0;background:#f7e9c4;border-radius:0 8px 8px 0}
 .hint.sol{border-color:var(--team);background:var(--teamSoft);font-weight:700}
-.toast{position:fixed;left:12px;right:12px;bottom:100px;z-index:12;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:12px;background:var(--wood);color:var(--parch);border:2px solid var(--gold);box-shadow:0 10px 30px #000a;font-weight:700;animation:pop .25s ease-out}
+.toast{position:fixed;left:12px;right:12px;bottom:100px;z-index:12;pointer-events:none;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:12px;background:var(--wood);color:var(--parch);border:2px solid var(--gold);box-shadow:0 10px 30px #000a;font-weight:700;animation:pop .25s ease-out}
 @keyframes pop{from{transform:translateY(16px);opacity:0}}
 .shop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px dashed #6e523066}
 .shop:first-of-type{border-top:0}
 .shop .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wood2);color:var(--gold)}
 .shop b{font-size:18px}
 .pricebtn{min-width:76px;display:flex;align-items:center;justify-content:center;gap:6px}
-.pricebtn i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b3,#c8952c);border:1px solid #7a5310;display:inline-block}
+.pricebtn i{flex:none;width:19px;height:19px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 34% 30%,#fff9d8 0 10%,#f6d77d 28%,#d9a136 60%,#93600f 100%);box-shadow:inset 0 0 0 1.3px #6f4708,inset 0 0 0 2.6px #f3d27a,inset 0 0 0 3.5px #a5741a,0 1px 0 #0006}
 .digits{display:flex;gap:10px;flex-wrap:wrap}
 .digits span{width:60px;height:74px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(#3a2413,#1c1008);color:var(--gold);font-family:"Pirata One",serif;font-size:44px;border:2px solid var(--gold2);box-shadow:inset 0 4px 10px #000a}
 .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:12px}
@@ -175,6 +178,7 @@ nav.tabs button[aria-current=true]{color:var(--gold);background:radial-gradient(
 <div id="ov"></div>
 <div id="toastSlot"></div>
 
+<script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -185,7 +189,7 @@ const CONFIG = {
   audio4: "audio/lieu4.mp3", // message sonore du lieu 4 : vide = le Perroquet le fait écouter depuis son téléphone ; ou un lien vers un fichier ou une vidéo
   gps9: "N 47,27062° · O 2,44980°", // parchemin des Rouges qui mène au lieu 9
   gps8: "N 47,26820° · O 2,45237°", // parchemin des Bleus qui mène au parking (lieu 8)
-  firebase: null // pour relier les téléphones hors de Claude : coller ici la config Firebase { apiKey, authDomain, projectId, ... }
+  firebase: window.BP_FIREBASE || null // relie les téléphones : la configuration Firebase se colle dans le fichier config.js
 };
 
 const WORDS = ["", "ANCRE","SABRE","BOUSSOLE","CANON","TONNEAU","PERROQUET","VOILE","MOUSSE","CORSAIRE","GOUVERNAIL","HAMAC","LANTERNE","TRESOR","KRAKEN"];
@@ -204,7 +208,7 @@ const COOLDOWN = 10 * 60e3;
 const BOULET_MS = 5 * 60e3;
 const CULSEC_TXT = "Cul sec ! Finissez le breuvage avant de repartir. Entraide permise.";
 
-const LIEUX = { 1: "Les chiens du jardin", 2: "Le garage", 3: "Le calvaire", 4: "Le portail (la clôture)", 5: "Le rond-point", 6: "Hôtel Le Lichen", 7: "Plage de la Govelle", 8: "Parking de l'arche", 9: "Le point GPS", 10: "Loc × Henderlan", 11: "Henderlan × Pré Sucré", 12: "Ferme de Mélie", 13: "Arrêt de bus de Kermoisan", 14: "Kermoisan × Calvaire", 15: "Le grenier" };
+const LIEUX = { 1: "Les chiens du jardin", 2: "Le garage", 3: "Le calvaire", 4: "Le portail", 5: "Le rond-point", 6: "Hôtel Le Lichen", 7: "Plage de la Govelle", 8: "Parking de l'arche", 9: "Le point GPS", 10: "Loc × Henderlan", 11: "Henderlan × Pré Sucré", 12: "Ferme de Mélie", 13: "Arrêt de bus de Kermoisan", 14: "Kermoisan × Calvaire", 15: "Le grenier" };
 /* Une énigme par destination : elle est dans l'enveloppe rouge du lieu d'avant et dans la bleue du lieu d'après */
 const DEST = {
   2: { n: "Le code de César", code: "GDQV OD FDYHUQH GHV FDUURVVHV", t: "Le Roi a fait glisser chaque lettre dans l'alphabet.", h: ["Chaque lettre a avancé du même nombre de crans.", "Reculez de 3 lettres : D devient A."], s: "Le garage (« Dans la caverne des carrosses »)" },
@@ -273,8 +277,9 @@ function stageHtml(team, lieu, unlocked, lvl, mode) {
   else if (st.t) body += `<p class="small muted">${esc(st.t)}</p>`;
   if (st.sealed) body += `<p class="kicker" style="margin-top:14px">${ICON.lock} Second code</p><form id="${mode === "test" ? "tpwForm" : "pwForm"}" class="row"><input id="${mode === "test" ? "tpwIn" : "pwIn"}" inputmode="numeric" placeholder="Second code" autocomplete="off" aria-label="Second code du portail" style="flex:1 1 180px"><button class="team">Déverrouiller</button></form>`;
   const hints = (lvl >= 1 ? `<div class="hint"><b>Indice 1</b> · ${esc(st.h[0])}</div>` : "") + (lvl >= 2 ? `<div class="hint"><b>Indice 2</b> · ${esc(st.h[1])}</div>` : "") + (lvl >= 3 ? `<div class="hint sol">${st.sealed ? esc(st.s) : "Prochaine escale : " + esc(st.s)}</div>` : "");
-  const digit = "";
-  return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Lieu ${lieu} · ${esc(LIEUX[lieu])}</p><h2>${esc(st.n)}</h2>${body}${digit}${hints}</div>`;
+  const kick = mode === "jeu" ? `Escale ${ROUTES[team].indexOf(lieu) + 1} · ${esc(LIEUX[lieu])}` : `Lieu ${lieu} · ${esc(LIEUX[lieu])}`;
+  const ask = mode === "jeu" && lvl < 3 ? `<p class="small muted" style="margin:12px 0 0">Bloqués ? Votre Perroquet vend des indices : ${HINT_PRICES.join(", puis ")} pièces.</p>` : "";
+  return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">${kick}</p><h2>${esc(st.n)}</h2>${body}${hints}${ask}</div>`;
 }
 
 /* ===== utilitaires ===== */
@@ -282,37 +287,69 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pad = (n) => String(n).padStart(2, "0");
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const codeOf = (team, n) => team[0] + pad(n) + "-" + WORDS[n].toLowerCase();
-const butinCode = (i) => "butin-" + i + "-" + BUTIN[i].toLowerCase();
+const codeOf = (team, n) => team + "-" + WORDS[n].toLowerCase();
+const butinCode = (i) => "butin-" + BUTIN[i].toLowerCase();
 const other = (t) => (t === "rouge" ? "bleu" : "rouge");
 const now = () => Date.now();
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const freshTeam = () => ({ coins: 0, step: 0, hints: {}, unlocked: {}, digits: {}, pending: [], frozenUntil: 0, gage: null, lastAttack: 0, riposte: false, riposteUsed: false, culsecUsed: false, victoire: false });
 
-/* ===== stockage : partagé (db) ou local ===== */
+/* ===== stockage : partagé (Firebase ou Claude) ou local ===== */
+/* écritures partielles : INC ajoute, PUSH ajoute à une liste, PULL retire d'une liste. Deux téléphones peuvent écrire en même temps sans s'écraser. */
+const INC = (n) => ({ __op: "inc", n }), PUSH = (v) => ({ __op: "push", v }), PULL = (vs) => ({ __op: "pull", vs });
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function applyOps(cur, o) {
+  const next = { ...(cur || {}) };
+  for (const [k, v] of Object.entries(o)) {
+    if (v && v.__op === "inc") next[k] = (+next[k] || 0) + v.n;
+    else if (v && v.__op === "push") next[k] = [...(next[k] || []), v.v];
+    else if (v && v.__op === "pull") { const out = new Set(v.vs.map((x) => JSON.stringify(x))); next[k] = (next[k] || []).filter((x) => !out.has(JSON.stringify(x))); }
+    else next[k] = v;
+  }
+  return next;
+}
 function localStore(KEY = "bp-local-v2") {
   let data = {};
-  try { data = JSON.parse(ls.get(KEY) || "{}"); } catch (e) {}
-  const subs = {}; let evSubs = [];
+  const load = () => { try { data = JSON.parse(ls.get(KEY) || "{}"); } catch (e) { data = {}; } };
+  load();
+  const subs = {}; const evSubs = [];
   const save = () => ls.set(KEY, JSON.stringify(data));
   const notify = (p) => (subs[p] || []).forEach((cb) => cb(data[p] || null));
   if (!data["teams/rouge"]) { data["teams/rouge"] = freshTeam(); data["teams/bleu"] = freshTeam(); data["game/meta"] = { attacksOff: false }; data["game/butin"] = {}; data.events = []; save(); }
-  addEventListener("storage", (e) => { if (e.key !== KEY) return; try { data = JSON.parse(e.newValue || "{}"); } catch (x) {} Object.keys(subs).forEach(notify); evSubs.forEach((cb) => cb(data.events || [])); });
+  addEventListener("storage", (e) => { if (e.key !== KEY) return; load(); Object.keys(subs).forEach(notify); evSubs.forEach((cb) => cb(data.events || [])); });
   return {
     shared: false,
     watch(p, cb) { (subs[p] = subs[p] || []).push(cb); cb(data[p] || null); },
-    async set(p, o) { data[p] = o; save(); notify(p); },
+    set(p, o) { load(); data[p] = o; save(); notify(p); },
+    merge(p, o) { load(); data[p] = applyOps(data[p], o); save(); notify(p); },
     watchEvents(cb) { evSubs.push(cb); cb(data.events || []); },
-    async addEvent(e) { data.events = [e, ...(data.events || [])].slice(0, 30); save(); evSubs.forEach((cb) => cb(data.events)); }
+    addEvent(e) { load(); data.events = [e, ...(data.events || [])].slice(0, 40); save(); evSubs.forEach((cb) => cb(data.events)); }
   };
 }
 function dbStore(db) {
+  const fail = () => toast("Le Roi n'a pas pu écrire dans le journal.");
+  const put = (p, o) => { try { Promise.resolve(db.doc(p).set(o)).catch(fail); } catch (e) { fail(); } };
   return {
     shared: true,
     watch(p, cb) { db.doc(p).onSnapshot((s) => cb(s.exists ? { ...s.data() } : null), () => toast("Connexion perdue avec le navire.")); },
-    async set(p, o) { try { await db.doc(p).set(o); } catch (e) { toast("Le Roi n'a pas pu écrire dans le journal."); } },
-    watchEvents(cb) { try { db.collection("events").orderBy("t", "desc").limit(25).onSnapshot((q) => cb(q.docs.map((d) => d.data())), () => {}); } catch (e) {} },
-    async addEvent(e) { try { await db.doc("events/" + e.t + "-" + Math.random().toString(36).slice(2, 7)).set(e); } catch (x) {} }
+    set: put,
+    merge(p, o, full) { put(p, full); },
+    watchEvents(cb) { try { db.collection("events").orderBy("t", "desc").limit(30).onSnapshot((q) => cb(q.docs.map((d) => d.data())), () => {}); } catch (e) {} },
+    addEvent(e) { try { Promise.resolve(db.doc("events/" + e.t + "-" + rid()).set(e)).catch(() => {}); } catch (x) {} }
+  };
+}
+function fsStore(db) {
+  const FV = firebase.firestore.FieldValue;
+  const conv = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) { if (v && v.__op === "inc") r[k] = FV.increment(v.n); else if (v && v.__op === "push") r[k] = FV.arrayUnion(v.v); else if (v && v.__op === "pull") { if (v.vs.length) r[k] = FV.arrayRemove(...v.vs); } else r[k] = v; } return r; };
+  const fail = (e) => { console.warn(e); toast("Le Roi n'a pas pu écrire dans le journal : vérifiez le réseau."); };
+  const run = (f) => { try { f().catch(fail); } catch (e) { fail(e); } };
+  return {
+    shared: true,
+    watch(p, cb) { db.doc(p).onSnapshot((s) => cb(s.exists ? { ...s.data() } : null), (e) => { console.warn(e); toast("Connexion perdue avec le navire."); }); },
+    set(p, o) { run(() => db.doc(p).set(o)); },
+    merge(p, o) { run(() => db.doc(p).set(conv(o), { merge: true })); },
+    watchEvents(cb) { db.collection("events").orderBy("t", "desc").limit(30).onSnapshot((q) => cb(q.docs.map((d) => d.data())), (e) => console.warn(e)); },
+    addEvent(e) { run(() => db.doc("events/" + e.t + "-" + rid()).set(e)); }
   };
 }
 
@@ -322,8 +359,9 @@ const ROLE0 = TESTING ? "" : (ls.get("bp-team") || "");
 const S = { testMode: TESTING, role: TESTING ? "joueur" : ROLE0.startsWith("p-") ? "perroquet" : ROLE0 === "maitre" ? "maitre" : ROLE0 ? "joueur" : "", me: TESTING ? (ls.get("bp-test-team") || "rouge") : ROLE0.startsWith("p-") ? ROLE0.slice(2) : (ROLE0 || null), tab: "pont", teams: { rouge: null, bleu: null }, meta: { attacksOff: false }, butin: {}, events: [], perroOpen: false, maitreOpen: false, loaded: false, pendingScan: null, msg: null, store: null };
 
 function T() { return S.teams[S.me]; }
-async function patch(team, o) { const cur = { ...freshTeam(), ...(S.teams[team] || {}) }; const next = { ...cur, ...o }; S.teams[team] = next; await S.store.set("teams/" + team, next); render(); }
-async function log(msg, team) { await S.store.addEvent({ t: now(), team: team || "", msg }); }
+async function patch(team, o) { const cur = { ...freshTeam(), ...(S.teams[team] || {}) }; const next = applyOps(cur, o); S.teams[team] = next; S.store.merge("teams/" + team, o, next); render(); }
+async function log(msg, team) { S.store.addEvent({ t: now(), team: team || "", msg }); }
+const evs = () => S.events.filter((e) => !(S.meta.since > e.t));
 function toast(m) { S.msg = m; render(); setTimeout(() => { if (S.msg === m) { S.msg = null; render(); } }, 5000); }
 function currentLieu(t) { const tm = S.teams[t]; return tm && tm.step > 0 ? ROUTES[t][tm.step - 1] : null; }
 function finished(t) { return (S.teams[t]?.step || 0) >= 14; }
@@ -331,40 +369,44 @@ function finished(t) { return (S.teams[t]?.step || 0) >= 14; }
 /* ===== scan d'un QR / d'un code ===== */
 const PERRO_CODE = { rouge: "perroquet-rouge-cocorhum", bleu: "perroquet-bleu-kiki" };
 function parseCode(raw) {
-  const s = String(raw || "").trim().toLowerCase().replace(/^.*#/, "").replace(/\s+/g, "-");
+  const s = String(raw || "").trim().toLowerCase().replace(/^.*#/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
   if (s === PERRO_CODE.rouge) return { perroquet: "rouge" };
   if (s === PERRO_CODE.bleu) return { perroquet: "bleu" };
-  let m = s.match(/^butin-(\d)-([a-z]+)$/);
-  if (m) { const i = +m[1]; return BUTIN[i] && BUTIN[i].toLowerCase() === m[2] ? { butin: i } : null; }
-  m = s.match(/^([rb])(\d\d)-([a-z]+)$/);
+  let m = s.match(/^butin-(?:(\d)-)?([a-z]+)$/);
+  if (m) { const i = BUTIN.findIndex((w, k) => k > 0 && w.toLowerCase() === m[2]); return i > 0 && (!m[1] || +m[1] === i) ? { butin: i } : null; }
+  m = s.match(/^(rouge|bleu|r|b)-?(?:(\d\d)-)?([a-z]+)$/);
   if (!m) return null;
-  const n = +m[2];
-  if (!WORDS[n] || WORDS[n].toLowerCase() !== m[3]) return null;
-  return { team: m[1] === "r" ? "rouge" : "bleu", n };
+  const n = WORDS.findIndex((w, k) => k > 0 && w.toLowerCase() === m[3]);
+  if (n < 1 || (m[2] && +m[2] !== n)) return null;
+  return { team: m[1][0] === "r" ? "rouge" : "bleu", n };
 }
 async function scan(raw) {
   const c = parseCode(raw);
   if (c && c.perroquet) { if (S.testMode) return toast("En mode test, le Perroquet est dans son onglet."); ls.set("bp-team", "p-" + c.perroquet); location.reload(); return; }
   if (S.role === "perroquet") return toast("Le Perroquet ne scanne pas : c'est le téléphone de l'équipage qui scanne.");
+  if (S.me === "maitre") return toast("Le téléphone du Maître du jeu ne scanne pas les parchemins.");
   if (c && c.team && !S.me) { S.me = c.team; S.role = "joueur"; ls.set("bp-team", c.team); toast("Bienvenue dans l'équipage " + (c.team === "rouge" ? "Rouge" : "Bleu") + " !"); }
   if (c && c.butin && !S.me) return toast("Rejoignez d'abord votre équipage en scannant votre première enveloppe.");
   const t = S.me, tm = T();
   if (!c) return toast("Ce code ne veut rien dire, moussaillon.");
-  if (!tm) return toast("La partie n'a pas encore commencé.");
+  if (!tm) return toast("La partie n'a pas encore commencé : le Maître du jeu doit la lancer.");
+  if (tm.frozenUntil > now()) return toast("Boulet de canon : vous êtes à l'arrêt jusqu'à la fin du compte à rebours.");
+  if (tm.gage) return toast("Cul sec d'abord ! Votre Perroquet doit le valider avant que vous repartiez.");
   if (c.butin) {
     if (S.butin[c.butin]) return toast("Déjà pillé ! Un autre équipage est passé avant vous.");
-    await S.store.set("game/butin", { ...S.butin, [c.butin]: t });
-    await patch(t, { coins: tm.coins + BUTIN_VAL });
+    S.butin = { ...S.butin, [c.butin]: t };
+    S.store.merge("game/butin", { [c.butin]: t }, S.butin);
+    await patch(t, { coins: INC(BUTIN_VAL) });
     log(`${CAPT[t]} a pillé un butin de ${BUTIN_VAL} pièces !`, t);
     return toast(`Butin ! +${BUTIN_VAL} pièces d'or.`);
   }
-  if (c.team !== t) { await patch(t, { coins: Math.max(0, tm.coins - 3) }); log(`${CAPT[t]} a lu un parchemin qui n'était pas pour lui : −3 pièces.`, t); return toast("Ce parchemin n'est pas pour toi, moussaillon ! −3 pièces."); }
+  if (c.team !== t) { await patch(t, { coins: INC(-Math.min(3, Math.max(0, tm.coins))) }); log(`${CAPT[t]} a lu un parchemin qui n'était pas pour lui : −3 pièces.`, t); return toast("Ce parchemin n'est pas pour toi, moussaillon ! −3 pièces."); }
   const route = ROUTES[t], idx = route.indexOf(c.n);
   if (idx < tm.step) { S.tab = "pont"; return toast("Vous êtes déjà passés ici."); }
   if (idx !== tm.step) return toast("Le Roi n'aime pas les tricheurs : ce n'est pas encore votre prochaine escale.");
-  const digits = { ...tm.digits };
-  const o = { step: tm.step + 1, digits, pending: [] };
   const pend = tm.pending || [];
+  const o = { step: tm.step + 1 };
+  if (pend.length) o.pending = PULL(pend);
   const boulets = pend.filter((p) => p.k === "boulet").length;
   if (boulets) o.frozenUntil = now() + boulets * BOULET_MS;
   if (pend.some((p) => p.k === "culsec")) o.gage = CULSEC_TXT;
@@ -379,11 +421,13 @@ async function scan(raw) {
 /* ===== actions ===== */
 async function buyHint(i) {
   const t = S.me, tm = T(), lieu = currentLieu(t), cost = HINT_PRICES[i - 1];
-  if (!lieu) return;
-  const st = stage(t, lieu, tm.unlocked[lieu]);
-  if (tm.coins < cost) return toast("Votre bourse est trop légère.");
-  await patch(t, { coins: tm.coins - cost, hints: { ...tm.hints, [st.key]: i } });
+  if (!tm || !lieu) return;
+  const st = stage(t, lieu, tm.unlocked[lieu]), lvl = tm.hints[st.key] || 0;
+  if (i !== lvl + 1) return;
+  if (tm.coins < cost) return toast("La bourse de l'équipage est trop légère.");
+  await patch(t, { coins: INC(-cost), hints: { ...tm.hints, [st.key]: i } });
   log(`${CAPT[t]} a acheté un indice.`, t);
+  if (S.role === "perroquet") toast(`Indice ${i} donné : il s'affiche sur le Pont de l'équipage.`);
 }
 async function tryPassword(v) {
   const t = S.me, tm = T(), lieu = currentLieu(t);
@@ -400,12 +444,12 @@ async function attack(id) {
   if (id === "riposte") {
     if (me.riposteUsed) return toast("Votre Riposte a déjà servi.");
     if (foe.riposte) {
-      await patch(t, { coins: me.coins - a.p, riposteUsed: true, riposte: false, pending: [...(me.pending || []), { k: "culsec" }] });
-      await patch(o, { riposte: false, pending: [...(foe.pending || []), { k: "culsec" }] });
+      await patch(t, { coins: INC(-a.p), riposteUsed: true, riposte: false, pending: PUSH({ k: "culsec", id: rid() }) });
+      await patch(o, { riposte: false, pending: PUSH({ k: "culsec", id: rid() }) });
       log("KABOUM ! Les deux Ripostes ont explosé : cul sec pour les deux équipages à leur prochaine enveloppe !");
       return toast("KABOUM ! L'adversaire avait déjà sa Riposte. Cul sec pour tout le monde à la prochaine enveloppe !");
     }
-    await patch(t, { coins: me.coins - a.p, riposteUsed: true, riposte: true });
+    await patch(t, { coins: INC(-a.p), riposteUsed: true, riposte: true });
     return toast("Riposte armée. Elle reste secrète.");
   }
   if (me.riposte) return toast("Votre Riposte est armée : vous ne pouvez pas attaquer tant qu'elle n'a pas servi.");
@@ -413,16 +457,16 @@ async function attack(id) {
   if (wait > 0) return toast("Les canons refroidissent encore " + Math.ceil(wait / 60e3) + " min.");
   if (id === "culsec" && me.culsecUsed) return toast("Votre Cul sec a déjà été lancé.");
   if (finished(o)) return toast("L'équipage adverse a fini son parcours : le sort ne le toucherait plus.");
-  const mine = { coins: me.coins - a.p, lastAttack: now() };
+  const mine = { coins: INC(-a.p), lastAttack: now() };
   if (id === "culsec") mine.culsecUsed = true;
   if (foe.riposte) {
     await patch(o, { riposte: false });
-    await patch(t, { ...mine, pending: [...(me.pending || []), { k: id }] });
+    await patch(t, { ...mine, pending: PUSH({ k: id, id: rid() }) });
     log(`Riposte ! Le ${a.n} de ${CAPT[t]} s'est retourné contre lui.`);
     return toast(`Riposte adverse ! Votre ${a.n} se retourne contre vous, à votre prochaine enveloppe.`);
   }
   await patch(t, mine);
-  await patch(o, { pending: [...(foe.pending || []), { k: id }] });
+  await patch(o, { pending: PUSH({ k: id, id: rid() }) });
   log("Des canons grondent au loin… un sort a été lancé.");
   toast(a.n + " lancé ! Il frappera à leur prochaine enveloppe.");
 }
@@ -452,39 +496,7 @@ function playMorse(text) {
   }).catch(() => toast("Le son est bloqué : montez le volume et réessayez."));
 }
 
-/* ===== pavillons et alphabet des pirates ===== */
-const C = { R: "#d62828", Y: "#f4c430", B: "#1d3e8a", W: "#ffffff", K: "#111111" };
-const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[c]}"/>`;
-const p = (pts, c) => `<polygon points="${pts}" fill="${C[c]}"/>`;
-const FLAG = {
-  A: r(0,0,30,40,"W") + p("30,0 60,0 45,20 60,40 30,40","B"),
-  B: p("0,0 60,0 45,20 60,40 0,40","R"),
-  C: r(0,0,60,8,"B")+r(0,8,60,8,"W")+r(0,16,60,8,"R")+r(0,24,60,8,"W")+r(0,32,60,8,"B"),
-  D: r(0,0,60,40,"Y")+r(0,10,60,20,"B"),
-  E: r(0,0,60,20,"B")+r(0,20,60,20,"R"),
-  F: r(0,0,60,40,"W")+p("30,0 60,20 30,40 0,20","R"),
-  G: [0,1,2,3,4,5].map((i)=>r(i*10,0,10,40,i%2?"B":"Y")).join(""),
-  H: r(0,0,30,40,"W")+r(30,0,30,40,"R"),
-  I: r(0,0,60,40,"Y")+`<circle cx="30" cy="20" r="10" fill="${C.K}"/>`,
-  J: r(0,0,60,40,"B")+r(0,13,60,14,"W"),
-  K: r(0,0,30,40,"Y")+r(30,0,30,40,"B"),
-  L: r(0,0,30,20,"Y")+r(30,0,30,20,"K")+r(0,20,30,20,"K")+r(30,20,30,20,"Y"),
-  M: r(0,0,60,40,"B")+`<path d="M0 0L60 40M60 0L0 40" stroke="${C.W}" stroke-width="8"/>`,
-  N: [0,1,2,3].flatMap((i)=>[0,1,2,3].map((j)=>r(i*15,j*10,15,10,(i+j)%2?"W":"B"))).join(""),
-  O: p("0,0 60,0 60,40","R")+p("0,0 0,40 60,40","Y"),
-  P: r(0,0,60,40,"B")+r(20,13,20,14,"W"),
-  Q: r(0,0,60,40,"Y"),
-  R: r(0,0,60,40,"R")+r(25,0,10,40,"Y")+r(0,15,60,10,"Y"),
-  S: r(0,0,60,40,"W")+r(20,13,20,14,"B"),
-  T: r(0,0,20,40,"R")+r(20,0,20,40,"W")+r(40,0,20,40,"B"),
-  U: r(0,0,30,20,"R")+r(30,0,30,20,"W")+r(0,20,30,20,"W")+r(30,20,30,20,"R"),
-  V: r(0,0,60,40,"W")+`<path d="M0 0L60 40M60 0L0 40" stroke="${C.R}" stroke-width="8"/>`,
-  W: r(0,0,60,40,"B")+r(8,7,44,26,"W")+r(18,14,24,12,"R"),
-  X: r(0,0,60,40,"W")+r(25,0,10,40,"B")+r(0,15,60,10,"B"),
-  Y: r(0,0,60,40,"Y")+[-40,-26,-12,2,16,30,44,58].map((x)=>`<path d="M${x} 0L${x+40} 40" stroke="${C.R}" stroke-width="6"/>`).join(""),
-  Z: p("0,0 30,20 0,40","K")+p("0,0 60,0 30,20","Y")+p("60,0 60,40 30,20","B")+p("0,40 60,40 30,20","R")
-};
-const flagSvg = (l) => `<svg viewBox="0 0 60 40" role="img" aria-label="Pavillon ${l}" style="overflow:hidden">${FLAG[l]}</svg>`;
+/* ===== alphabet des pirates ===== */
 function pigpenSvg() {
   const grid = (ox, letters, dots) => {
     let s = `<path d="M${ox+40} 10V130M${ox+80} 10V130M${ox} 50H${ox+120}M${ox} 90H${ox+120}" stroke="#2a1c0c" stroke-width="3"/>`;
@@ -499,20 +511,6 @@ function pigpenSvg() {
   return `<svg viewBox="0 0 560 270" role="img" aria-label="Grille de l'alphabet des pirates" style="width:100%;height:auto">${grid(10,"ABCDEFGHI".split(""),false)}${grid(150,"JKLMNOPQR".split(""),true)}${cross(300,"STUV".split(""),false)}${cross(430,"WXYZ".split(""),true)}<text x="10" y="160" font-size="14" fill="#6b5330">Chaque lettre se dessine avec la forme de sa case. Un point rouge = la lettre avec un point.</text></svg>`;
 }
 
-/* ===== Longue-vue : filtre rouge ===== */
-function longueVue(file) {
-  const img = new Image();
-  img.onload = () => {
-    const cv = $("#lvCanvas"); if (!cv) return;
-    const scale = Math.min(1, 1000 / img.width);
-    cv.width = img.width * scale; cv.height = img.height * scale;
-    const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, cv.width, cv.height);
-    const d = ctx.getImageData(0, 0, cv.width, cv.height), a = d.data;
-    for (let i = 0; i < a.length; i += 4) { let v = (a[i] - 128) * 1.8 + 128; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = v; a[i + 1] = v * 0.85; a[i + 2] = v * 0.8; }
-    ctx.putImageData(d, 0, 0); URL.revokeObjectURL(img.src);
-  };
-  img.src = URL.createObjectURL(file);
-}
 async function qrFromPhoto(file) {
   if (!("BarcodeDetector" in window)) return toast("Ce téléphone ne lit pas les QR dans une photo : tapez le mot de passe écrit sous le QR.");
   try { const bmp = await createImageBitmap(file); const res = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp); if (!res.length) return toast("Aucun QR code trouvé sur la photo."); scan(res[0].rawValue); } catch (e) { toast("Lecture du QR impossible : tapez le mot de passe."); }
@@ -564,30 +562,21 @@ function render() {
   tabs.style.gridTemplateColumns = S.testMode ? "repeat(5,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))";
   const tm = T();
   $("#hTitle").textContent = (S.testMode ? "Essai · " : "") + (S.me === "rouge" ? "Équipage Rouge" : "Équipage Bleu");
-  $("#hSub").textContent = CAPT[S.me] + " · Perroquet " + PERRO[S.me];
+  $("#hSub").textContent = (CAPT[S.me] + " · Perroquet " + PERRO[S.me]).replace(/-/g, "\u2011");
   $("#hPurse").hidden = !tm; $("#hCoins").textContent = tm ? tm.coins : 0;
   tabs.hidden = false;
   const TABS = [...(S.testMode ? [["balade", "Balade"]] : []), ["pont", "Pont"], ["course", "Course"], ["carnet", "Carnet"], ...(S.testMode ? [["perroquet", "Perroquet"]] : [])];
   if (!TABS.some(([k]) => k === S.tab)) S.tab = "pont";
-  if (S.tab === "journal" || S.tab === "outils") S.tab = "carnet";
-  if (S.tab === "arsenal") S.tab = "course";
   tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k === "carnet" ? "journal" : k === "balade" ? "map" : k]}${n}</button>`).join("");
   if (!tm) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
-  const views = { pont: pontHtml, indices: indicesHtml, balade: testHtml, course: courseHtml, carnet: carnetHtml, perroquet: perroHtml };
+  const views = { pont: pontHtml, balade: testHtml, course: courseHtml, carnet: carnetHtml, perroquet: perroHtml };
   app.innerHTML = views[S.tab](); app.dataset.tab = S.tab;
   overlays();
-}
-function msgHtml() { return ""; }
-function voyageHtml(t, tm) {
-  const route = ROUTES[t];
-  const dots = route.map((n, i) => { const cls = i < tm.step - 1 ? "done" : i === tm.step - 1 ? "here" : ""; return `<span class="stop ${cls}" title="Escale ${i + 1}"></span>`; }).join("");
-  const fin = tm.step >= 14 ? "here" : "";
-  return `<div class="voyage"><div class="lbl"><span>Route du ${t === "rouge" ? "Capitaine Barbe-Rousse" : "Capitaine Moule-Bleue"}</span><b>${tm.step} / 14</b></div><div class="trail">${dots}<span class="stop x ${fin}" title="Le coffre">X</span></div></div>`;
 }
 function pickHtml() {
   return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Proclamation du Roi de la Mer</p><h2>Oyez, moussaillons !</h2><p class="fell" style="font-size:19px">Le Rhum Sacré du Black Pearl a disparu. L'équipage qui le retrouvera prendra la barre du navire. L'autre frottera le pont jusqu'à ce qu'il brille.</p></div>
   <div class="parch"><p class="kicker">Première étape</p><h2>Rejoignez votre équipage</h2><p>Scannez le QR code de votre première enveloppe avec l'appareil photo du téléphone : il vous fait entrer dans votre équipage.</p>
-    <form id="scanForm" class="row"><input id="scanIn" placeholder="ou tapez le code, ex. b01-ancre" autocomplete="off" autocapitalize="off" aria-label="Code de l'enveloppe" style="flex:1 1 180px"><button class="team">Valider</button></form>
+    <form id="scanForm" class="row"><input id="scanIn" placeholder="ou tapez le code, ex. bleu-ancre" autocomplete="off" autocapitalize="off" aria-label="Code de l'enveloppe" style="flex:1 1 180px"><button class="team">Valider</button></form>
     <p class="small muted" style="margin:14px 0 4px">Ou une photo du QR :</p><input type="file" accept="image/*" capture="environment" id="qrPhoto" aria-label="Photo du QR code"></div>
   <div class="row" style="justify-content:center;margin:8px 0 20px"><button class="dark" data-pick="maitre">Maître du jeu</button><button class="dark" data-pick="test">Mode test</button></div>`;
 }
@@ -599,19 +588,9 @@ function pontHtml() {
   else { const st = stage(t, lieuN, tm.unlocked[lieuN]); html += stageHtml(t, lieuN, tm.unlocked[lieuN], tm.hints[st.key] || 0, "jeu"); }
   if (tm.step >= 14) html += `<div class="parch"><p class="kicker">Dernière escale</p><h2>Cap sur le coffre</h2><p>Votre dernière énigme mène au trésor. Le code du coffre se cache dans la salle secrète.</p></div>`;
   html += `<div class="parch"><p class="kicker">${tm.step >= 14 ? "Butin" : "Escale suivante ou butin"}</p><h3>Scannez un parchemin</h3><p class="small muted">Visez le QR avec l'appareil photo du téléphone, ou tapez le code écrit dessous.</p>
-    <form id="scanForm" class="row"><input id="scanIn" placeholder="ex. r02-sabre" autocomplete="off" autocapitalize="off" aria-label="Code du parchemin" style="flex:1 1 180px"><button class="team">Valider</button></form>
+    <form id="scanForm" class="row"><input id="scanIn" placeholder="ex. rouge-sabre" autocomplete="off" autocapitalize="off" aria-label="Code du parchemin" style="flex:1 1 180px"><button class="team">Valider</button></form>
     <p class="small muted" style="margin:14px 0 4px">Ou une photo du QR :</p><input type="file" accept="image/*" capture="environment" id="qrPhoto" aria-label="Photo du QR code"></div>`;
   return html;
-}
-function indicesHtml() {
-  const t = S.me, tm = T(), lieuN = currentLieu(t);
-  let html = `<div class="parch"><p class="kicker">Échoppe du Roi de la Mer</p><h2>Indices à vendre</h2>`;
-  if (!lieuN) return html + `<p>L'échoppe ouvre dès votre première escale.</p></div>`;
-  const st = stage(t, lieuN, tm.unlocked[lieuN]), lvl = tm.hints[st.key] || 0;
-  const rows = [["key", "Indice 1", "Une piste"], ["eye", "Indice 2", "La méthode presque complète"], ["x", "Indice 3", st.sealed ? "Le second code" : "La prochaine escale"]];
-  html += `<p class="small muted">Énigme en cours : <b>${esc(st.n)}</b>. Les indices s'achètent dans l'ordre et s'affichent sur le Pont.</p>`
-    + rows.map(([ic, n, d], i) => `<div class="shop"><span class="ic">${ICON[ic]}</span><div><b>${n}</b><br><span class="small muted">${d}</span></div>${coinBtn(`data-buy="${i + 1}"`, HINT_PRICES[i], lvl !== i)}</div>`).join("");
-  return html + `</div>`;
 }
 /* ===== Mode test : balade libre ===== */
 const TS = { team: "rouge", idx: 0, unlocked: {}, lvl: {} };
@@ -628,7 +607,7 @@ function testHtml() {
     <div class="row" style="margin-top:10px"><button class="dark" data-t="prev" ${TS.idx === 0 ? "disabled" : ""}>Lieu précédent</button><button class="team" data-t="next" ${TS.idx >= route.length - 1 ? "disabled" : ""}>Lieu suivant</button></div>
     <h3 style="margin-top:18px">Les sorts</h3><div class="row"><button class="dark" data-t="boulet">Simuler un Boulet (10 s)</button><button class="dark" data-t="culsec">Simuler un Cul sec</button></div>
     <h3 style="margin-top:18px">La partie d'essai</h3><div class="row"><button data-t="coins">+20 pièces</button><button class="dark" data-t="sandbox">Remettre la partie d'essai à zéro</button></div>
-    <p class="small muted" style="margin-top:8px">Changez d'équipe pour voir les sorts arriver chez l'adversaire. Les codes à taper sont sous chaque QR du PDF (r01-ancre, b01-ancre…).</p>
+    <p class="small muted" style="margin-top:8px">Changez d'équipe pour voir les sorts arriver chez l'adversaire. Les codes à taper sont sous chaque QR du PDF (rouge-ancre, bleu-ancre…).</p>
     <p class="small muted" style="margin-top:12px">Le Carnet est dans l'onglet du bas.</p></div>
   <p><button class="dark" data-act="quit">Quitter le mode test</button></p>`;
 }
@@ -642,12 +621,12 @@ function laneHtml(t) {
   const full = S.role === "perroquet" || S.me === "maitre";
   const tm = S.teams[t], col = t === "rouge" ? "#e04b3a" : "#4a8fe0";
   if (!tm) return `<div class="lane"><span class="tag">${t === "rouge" ? "Rouge" : "Bleu"}</span><span class="st">au port</span></div>`;
-  const step = Math.min(14, tm.step), x = (k) => 6 + (k / 14) * 80;
+  const step = Math.min(14, tm.step), x = (k) => full ? 6 + (k / 14) * 80 : 6 + 70 * (1 - Math.pow(0.84, k)), bx = tm.victoire ? 86 : x(step);
   const frozen = tm.frozenUntil > now();
   const alert = frozen ? `<span class="alert">Boulet ! à l'arrêt <span class="cd" data-until="${tm.frozenUntil}">${fmt(tm.frozenUntil - now())}</span></span>` : tm.gage ? `<span class="alert">Cul sec en cours</span>` : tm.victoire ? `<span class="alert">Le coffre est ouvert !</span>` : "";
   const buoys = !full ? "" : Array.from({ length: 14 }, (_, k) => `<span class="buoy ${k < step ? "done" : ""}" style="left:${x(k + 1)}%"></span>`).join("");
   const waves = `<svg class="wv" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 18Q25 8 50 18T100 18T150 18T200 18T250 18T300 18T350 18T400 18V40H0Z" fill="#0f4466"/></svg><svg class="wv wv2" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 22Q25 12 50 22T100 22T150 22T200 22T250 22T300 22T350 22T400 22V40H0Z" fill="#082a40"/></svg>`;
-  return `<div class="lane ${frozen ? "frozen" : ""}" style="--c:${col}"><span class="tag">${t === "rouge" ? "Barbe-Rousse" : "Moule-Bleue"}</span><span class="st">${full ? step + "/14" : step + (step > 1 ? " escales" : " escale")}</span>${alert}${buoys}<span class="chest">${chestSvg}</span><span class="boat" style="left:${x(step)}%">${boatSvg(col)}</span>${waves}</div>`;
+  return `<div class="lane ${frozen ? "frozen" : ""}" style="--c:${col}"><span class="tag">${t === "rouge" ? "Barbe-Rousse" : "Moule-Bleue"}</span><span class="st">${full ? step + "/14" : step + (step > 1 ? " escales" : " escale")}</span>${alert}${buoys}<span class="chest">${chestSvg}</span><span class="boat" style="left:${bx}%">${boatSvg(col)}</span>${waves}</div>`;
 }
 function raceHtml() {
   return `<div class="parch"><p class="kicker">La course au Rhum Sacré</p><h2>Où en sont les navires ?</h2><p class="small muted">Chaque parchemin scanné fait avancer le navire. Le premier au coffre gagne.</p>${laneHtml("rouge")}${laneHtml("bleu")}</div>`;
@@ -659,7 +638,7 @@ function courseHtml() {
     `<div><span class="small muted">Cul sec</span><b>${tm.culsecUsed ? "lancé" : "disponible"}</b></div>`,
     `<div><span class="small muted">Riposte</span><b>${tm.riposte ? "armée (secrète)" : tm.riposteUsed ? "utilisée" : "disponible"}</b></div>`
   ].join("");
-  const battle = S.events.filter((e) => /sort|Riposte|KABOUM|Boum|cul sec|canons/i.test(e.msg)).slice(0, 12);
+  const battle = evs().filter((e) => /sort|Riposte|KABOUM|Boum|cul sec|canons/i.test(e.msg)).slice(0, 12);
   return raceHtml() + `<div class="parch"><p class="kicker">Vos canons</p><h3>Chronos</h3><div class="timers">${timers}</div></div>` + arsenalHtml()
     + `<div class="parch"><h3>Journal de bataille</h3><ul class="log">${battle.map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Pas encore un coup de canon.</li>"}</ul></div>`;
 }
@@ -671,15 +650,6 @@ function arsenalHtml() {
   return `<div class="parch"><p class="kicker">Sainte-Barbe du navire</p><h2>L'Arsenal</h2><div class="hint">${state}</div>
   ${ATTACKS.map((a) => `<div class="shop"><span class="ic">${ICON[ATK_IC[a.id]]}</span><div><b>${a.n}${tag(a)}</b><br><span class="small muted">${a.d}</span></div>${coinBtn(`data-atk="${a.id}"`, a.p, dis(a))}</div>`).join("")}
   <p class="small muted" style="margin-top:10px">Kaboum : si vous armez votre Riposte alors que l'adversaire a déjà la sienne, les deux explosent. Cul sec pour les deux équipages à leur prochaine enveloppe.</p></div>`;
-}
-function journalHtml() {
-  const tm = S.me === "test" ? { digits: { 1: 1, 2: 7, 3: 1 } } : T();
-  return `<div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Le code du cadenas</h2><p>Il ne se gagne pas en route : il se cache dans la salle secrète du Roi.</p></div>
-  <div class="parch"><p class="kicker">Carnet du maître d'équipage</p><h2>Alphabet des pirates</h2>${pigpenSvg()}</div>
-  <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
-  <div class="parch"><h2>Livre des pavillons</h2><div class="flags">${Object.keys(FLAG).map((l) => `<figure>${flagSvg(l)}<figcaption>${l}</figcaption></figure>`).join("")}</div></div>
-  ${S.role === "joueur" && !S.testMode ? `<div class="parch"><p class="kicker">Réservé au Maître du jeu</p><form id="roleForm" class="row"><input id="roleIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="flex:1 1 140px"><button class="dark">Changer de rôle</button></form></div>` : ""}
-  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
 }
 let CESAR = 0;
 const cesarDec = (txt, k) => String(txt || "").toUpperCase().replace(/[A-Z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 65 - k + 26) % 26 + 65));
@@ -696,17 +666,8 @@ function carnetHtml() {
   <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
   <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées du parchemin, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Nord, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Ouest, ex. 2.44" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>
   <div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Le code du cadenas</h2><p>Il ne se gagne pas en route : il se cache dans la salle secrète du Roi.</p></div>
-  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
-}
-function outilsHtml() {
-  return `<div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Roue de César</h2><p class="small muted">Chaque lettre du message a glissé du même nombre de crans dans l'alphabet. Changez le décalage jusqu'à ce que le message veuille dire quelque chose.</p>
-    <div class="row"><button class="dark" data-act="cesar" data-d="-1" aria-label="Décalage moins un">−</button><button class="dark" data-act="cesar" data-d="1" aria-label="Décalage plus un">+</button></div>
-    <div id="cesarRows">${cesarRows()}</div>
-    </div>
-  <div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Longue-vue</h2><p class="small muted">Photographiez un parchemin : le filtre rouge efface les gribouillis rouges et révèle le message caché.</p>
-    <input type="file" accept="image/*" capture="environment" id="lvIn" aria-label="Photo pour la Longue-vue"><canvas id="lvCanvas" width="0" height="0"></canvas></div>
-  <div class="parch"><h2>Le Morse</h2><form id="morseForm" class="row"><input id="morseIn" placeholder="Texte à jouer" aria-label="Texte en morse" style="flex:1 1 180px"><button class="team">Jouer</button></form><span id="flash" style="margin-top:12px;width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>
-  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées décodées, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Nord, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Ouest, ex. 2.44" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>`;
+  ${S.role === "joueur" && !S.testMode ? `<div class="parch"><p class="kicker">Réservé au Maître du jeu</p><h3>Changer de rôle</h3><p class="small muted">Si ce téléphone est dans le mauvais équipage.</p><form id="roleForm" class="row"><input id="roleIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="flex:1 1 140px"><button class="dark">Changer de rôle</button></form></div>` : ""}
+  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${evs().slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
 }
 function perroHtml() {
   const t = S.me, tm = { ...freshTeam(), ...T() }, l = currentLieu(t);
@@ -730,23 +691,25 @@ function perroquetHtml() {
     ${tm.gage ? `<div class="hint sol">${esc(tm.gage)}</div><button class="team" data-act="gage">Le breuvage est fini</button>` : `<p class="small muted">Aucun Cul sec en cours.</p>`}</div>
   <div class="parch"><h3>Corriger les pièces</h3><div class="row">${btn(1, "+1")}${btn(5, "+5")}${btn(10, "+10")}${btn(-1, "−1")}${btn(-5, "−5")}${btn(-10, "−10")}</div>
     <form id="coinForm" class="row" style="margin-top:12px"><input id="coinIn" inputmode="numeric" placeholder="Autre montant, ex. -4" aria-label="Pièces à ajouter ou retirer" style="flex:1 1 160px"><button>Appliquer</button></form></div>
-  <div class="parch"><h3>Final</h3><button class="team" data-act="victoire" ${tm.victoire ? "disabled" : ""}>Le coffre est ouvert !</button>
-    <p style="margin:18px 0 0"><button class="dark" data-act="lock">Refermer le panneau</button></p></div>`;
+  <div class="parch"><h3>Final</h3><p class="small muted">À la toute fin, quand l'équipage a ouvert le coffre.</p><button class="team" data-act="victoire" ${tm.victoire ? "disabled" : ""}>${tm.victoire ? "Coffre ouvert : victoire !" : "Le coffre est ouvert !"}</button>
+    ${S.role === "perroquet" || S.testMode ? "" : `<p style="margin:18px 0 0"><button class="dark" data-act="lock">Refermer le panneau</button></p>`}</div>`;
 }
 function maitreHtml() {
-  if (!S.maitreOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Accès royal</p><h2>Le trône du Roi</h2><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="max-width:200px;text-align:center"><button>Entrer</button></form></div><p><button class="dark" data-act="quit">Changer d'équipage</button></p>`;
+  if (!S.maitreOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Accès royal</p><h2>Le trône du Roi</h2><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="max-width:200px;text-align:center"><button>Entrer</button></form></div><p><button class="dark" data-act="quit">Changer de rôle</button></p>`;
   const tCard = (t) => { const tm = S.teams[t], c = t === "rouge" ? "#c0392b" : "#2f6db5"; if (!tm) return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}</h3><p>Pas encore lancé.</p></div>`; const l = currentLieu(t);
     const flags = [tm.riposte ? "Riposte armée" : "", (tm.pending || []).length ? (tm.pending || []).map((p) => p.k === "boulet" ? "Boulet en attente" : "Cul sec en attente").join(", ") : "", tm.frozenUntil > now() ? "à l'arrêt" : "", tm.gage ? "Cul sec en cours" : ""].filter(Boolean).join(" · ");
     return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}${tm.victoire ? " · victoire !" : ""}</h3><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div></div>
     <p class="small">${l ? esc(LIEUX[l]) : "Au départ"}${flags ? " · " + esc(flags) : ""}</p>
     <div class="row"><button class="dark" data-m="${t}" data-d="-1">Escale −1</button><button class="dark" data-m="${t}" data-d="1">Escale +1</button><button data-m="${t}" data-d="unfreeze">Lever les sorts</button></div></div>`; };
   const pill = Object.keys(S.butin || {}).length;
-  return `<div class="parch"><p class="kicker">Les Perroquets</p><h2>Ce téléphone devient…</h2><p class="small muted">Chaque Perroquet a son propre téléphone. Il peut aussi scanner son QR spécial.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="beperro" data-v="rouge">Perroquet Rouge</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="beperro" data-v="bleu">Perroquet Bleu</button></div></div>` + raceHtml() + `<div class="parch"><p class="kicker">Jeu 0</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10. À donner une fois les équipages formés, après le scan des chiens.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div></div>
+  const warn = S.store && !S.store.shared ? `<div class="parch" style="border:4px solid #b3261e"><p class="kicker" style="color:#b3261e">Attention</p><h3>Les téléphones ne sont pas reliés</h3><p class="small">Cette partie n'existe que sur ce téléphone : les Perroquets, les sorts, les butins et la course ne marcheront pas entre les téléphones. Il faut coller la configuration Firebase dans le fichier config.js de l'appli.</p></div>` : "";
+  const bl = S.meta.blind;
+  return warn + `<div class="parch"><p class="kicker">Les Perroquets</p><h2>Ce téléphone devient…</h2><p class="small muted">Chaque Perroquet a son propre téléphone. Il peut aussi scanner son QR spécial.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="beperro" data-v="rouge">Perroquet Rouge</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="beperro" data-v="bleu">Perroquet Bleu</button></div></div>` + raceHtml() + `<div class="parch"><p class="kicker">Jeu 0</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10. À donner une fois les équipages formés, après le scan des chiens.</p>${bl ? `<div class="hint">Bonus donné : ${bl === "rouge" ? "les Rouges" : "les Bleus"} ont gagné le blind test.</div>` : `<div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div>`}</div>
   <div class="parch"><p class="kicker">Commandes royales</p><h2>La partie</h2><div class="row"><button class="team" data-act="new">Nouvelle partie</button><button data-act="toggleAtk">${S.meta.attacksOff ? "Autoriser les sorts" : "Interdire les sorts"}</button></div><p class="small muted">Nouvelle partie remet tout à zéro sur les deux téléphones, butin compris. Butin pillé : ${pill} sur 4.</p></div>
   ${tCard("rouge")}${tCard("bleu")}
   <div class="parch"><h2>QR codes à imprimer</h2><p class="small muted">Chaque QR ouvre l'appli sur le bon parchemin. Écrivez le code sous chaque QR, pour le cas où le scan ne marche pas.</p><div class="qr" id="qrList"></div></div>
-  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 20).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>
-  <p><button class="dark" data-act="quit">Changer d'équipage</button></p>`;
+  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${evs().slice(0, 20).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>
+  <p><button class="dark" data-act="quit">Changer de rôle</button></p>`;
 }
 function drawQrs() {
   const box = $("#qrList"); if (!box || box.childElementCount) return;
@@ -769,7 +732,7 @@ function overlays() {
     ov.innerHTML = `<div class="overlay frozen"><div class="parch ${first ? "shake" : ""}"><div class="seal">${ICON.anchor}</div><p class="kicker">Boulet de canon</p><h2 style="font-size:34px">Vous êtes à l'arrêt le temps d'écoper pendant</h2><div class="big">${Math.floor(s / 60)}:${pad(s % 60)}</div><p class="small">Lisez votre parchemin, parlez, débattez… mais ne quittez pas la zone.</p></div></div>`;
     ovTimer = setTimeout(overlays, 1000); return;
   }
-  if (tm && tm.gage && !(S.tab === "perroquet" && S.perroOpen)) {
+  if (tm && tm.gage && !(S.tab === "perroquet" && (S.perroOpen || S.testMode))) {
     ov.innerHTML = `<div class="overlay"><div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Sort de l'adversaire</p><h2 style="font-size:44px">Cul sec !</h2><p>Finissez le breuvage avant de repartir. Entraide permise.</p>${S.testMode ? `<button class="team" data-tab="perroquet">Le Perroquet valide</button>` : `<p class="small muted">Votre Perroquet valide depuis son téléphone.</p>`}</div></div>`; return;
   }
   ov.innerHTML = "";
@@ -788,8 +751,8 @@ document.addEventListener("click", async (e) => {
     if (k === "reset") { delete TS.unlocked[TS.team + "-" + lieu]; Object.keys(TS.lvl).forEach((x) => { if (x.startsWith(TS.team + lieu)) delete TS.lvl[x]; }); }
     if (k === "boulet") { patch(S.me, { frozenUntil: now() + 10e3 }); return; }
     if (k === "culsec") { patch(S.me, { gage: CULSEC_TXT }); return; }
-    if (k === "coins") { const cur = T() || freshTeam(); patch(S.me, { coins: cur.coins + 20 }); return; }
-    if (k === "sandbox") { (async () => { await S.store.set("teams/rouge", { ...freshTeam(), coins: 40 }); await S.store.set("teams/bleu", { ...freshTeam(), coins: 40 }); await S.store.set("game/meta", { attacksOff: false }); await S.store.set("game/butin", {}); toast("Partie d'essai remise à zéro (40 pièces chacun)."); })(); return; }
+    if (k === "coins") { patch(S.me, { coins: INC(20) }); return; }
+    if (k === "sandbox") { S.store.set("teams/rouge", { ...freshTeam(), coins: 40 }); S.store.set("teams/bleu", { ...freshTeam(), coins: 40 }); S.store.set("game/meta", { attacksOff: false }); S.store.set("game/butin", {}); TS.unlocked = {}; TS.lvl = {}; toast("Partie d'essai remise à zéro (40 pièces chacun)."); return; }
         render(); if (["go", "team", "next", "prev"].includes(k)) scrollTo(0, 0); return;
   }
   if (b.dataset.pick === "test") { ls.set("bp-team", "test"); location.reload(); return; }
@@ -797,7 +760,7 @@ document.addEventListener("click", async (e) => {
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.msg = null; render(); scrollTo(0, 0); return; }
   if (b.dataset.buy) return buyHint(+b.dataset.buy);
   if (b.dataset.atk) return attack(b.dataset.atk);
-  if (b.dataset.coins) { const tm = T(), d = +b.dataset.coins; await patch(S.me, { coins: Math.max(0, tm.coins + d) }); return log(`${PERRO[S.me]} a ${d > 0 ? "donné" : "retiré"} ${Math.abs(d)} pièce(s) à ${CAPT[S.me]}.`, S.me); }
+  if (b.dataset.coins) { const tm = { ...freshTeam(), ...T() }, d = Math.max(-tm.coins, +b.dataset.coins); if (!d) return; await patch(S.me, { coins: INC(d) }); return log(`${PERRO[S.me]} a ${d > 0 ? "donné" : "retiré"} ${Math.abs(d)} pièce(s) à ${CAPT[S.me]}.`, S.me); }
   if (b.dataset.m) {
     const t = b.dataset.m, tm = S.teams[t]; if (!tm) return;
     if (b.dataset.d === "unfreeze") return patch(t, { frozenUntil: 0, gage: null, pending: [] });
@@ -808,14 +771,14 @@ document.addEventListener("click", async (e) => {
   const t = S.me, tm = T();
   if (a === "morse") return playMorse(b.dataset.text);
   if (a === "gage") { await patch(t, { gage: null }); log(`${CAPT[t]} a fini son cul sec. Cap au large !`, t); return toast("Cul sec validé. En route !"); }
-  if (a === "blind") { const w = b.dataset.w, l = other(w); for (const [tt, n] of [[w, 20], [l, 10]]) { const cur = { ...freshTeam(), ...(S.teams[tt] || {}) }; await patch(tt, { coins: cur.coins + n }); } log(`Blind test : ${CAPT[w]} gagne 20 pièces, ${CAPT[l]} en reçoit 10.`); return toast("Pièces du blind test distribuées."); }
-  if (a === "victoire") { await patch(t, { victoire: true }); log(`${CAPT[t]} a ouvert le coffre ! Le Rhum Sacré est à eux !`, t); S.tab = "pont"; return render(); }
+  if (a === "blind") { if (S.meta.blind) return; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer : " + (b.dataset.w === "rouge" ? "Rouge" : "Bleu") + " gagne"; return; } const w = b.dataset.w, l = other(w); S.meta = { ...S.meta, blind: w }; S.store.set("game/meta", S.meta); await patch(w, { coins: INC(20) }); await patch(l, { coins: INC(10) }); log(`Blind test : ${CAPT[w]} gagne 20 pièces, ${CAPT[l]} en reçoit 10.`); return toast("Pièces du blind test distribuées."); }
+  if (a === "victoire") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer : le coffre est ouvert"; return; } await patch(t, { victoire: true }); log(`${CAPT[t]} a ouvert le coffre ! Le Rhum Sacré est à eux !`, t); S.tab = "pont"; return render(); }
   if (a === "lock") { S.perroOpen = false; return render(); }
   if (a === "quit" && (S.testMode || S.role === "perroquet")) { ls.set("bp-team", ""); location.reload(); return; }
   if (a === "beperro") { ls.set("bp-team", "p-" + b.dataset.v); location.reload(); return; }
   if (a === "quit") { S.me = null; S.maitreOpen = false; ls.set("bp-team", ""); return render(); }
-  if (a === "new") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer la remise à zéro"; return; } await S.store.set("teams/rouge", freshTeam()); await S.store.set("teams/bleu", freshTeam()); await S.store.set("game/meta", { attacksOff: false }); await S.store.set("game/butin", {}); log("Le Roi de la Mer a lancé une nouvelle partie !"); return; }
-  if (a === "toggleAtk") { await S.store.set("game/meta", { attacksOff: !S.meta.attacksOff }); return; }
+  if (a === "new") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer la remise à zéro"; return; } S.store.set("teams/rouge", freshTeam()); S.store.set("teams/bleu", freshTeam()); S.store.set("game/meta", { attacksOff: false, since: now() - 3000 }); S.store.set("game/butin", {}); setTimeout(() => log("Le Roi de la Mer a lancé une nouvelle partie !"), 50); return toast("Nouvelle partie lancée : tout est remis à zéro."); }
+  if (a === "toggleAtk") { S.store.set("game/meta", { ...S.meta, attacksOff: !S.meta.attacksOff }); return; }
 });
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -830,7 +793,7 @@ document.addEventListener("submit", async (e) => {
     if (v === CONFIG.pins[S.me]) { S.perroOpen = true; render(); } else toast("Mauvais code. Arrr.");
     return;
   }
-  if (f.id === "coinForm") { const n = parseInt($("#coinIn").value, 10); if (!n) return; const tm = T(); await patch(S.me, { coins: Math.max(0, tm.coins + n) }); log(`${PERRO[S.me]} a crédité ${n} pièce(s) à ${CAPT[S.me]}.`, S.me); return; }
+  if (f.id === "coinForm") { const tm = { ...freshTeam(), ...T() }, n = Math.max(-tm.coins, parseInt($("#coinIn").value, 10) || 0); if (!n) return; await patch(S.me, { coins: INC(n) }); log(`${PERRO[S.me]} a crédité ${n} pièce(s) à ${CAPT[S.me]}.`, S.me); return; }
   if (f.id === "morseForm") { playMorse($("#morseIn").value); return; }
   if (f.id === "gpsForm") {
     const la = parseFloat($("#gpsLat").value.replace(",", ".").replace(/[^0-9.\-]/g, "")); let lo = parseFloat($("#gpsLon").value.replace(",", ".").replace(/[^0-9.\-]/g, ""));
@@ -843,7 +806,6 @@ document.addEventListener("submit", async (e) => {
 document.addEventListener("error", (e) => { const el = e.target; if (el && el.tagName === "AUDIO" && el.dataset.missing) { const d = document.createElement("div"); d.className = "hint"; d.textContent = "Le message sonore n'est pas encore chargé dans l'appli : le Maître du jeu doit déposer le fichier audio/lieu4.mp3."; el.replaceWith(d); } }, true);
 document.addEventListener("change", (e) => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
-  if (e.target.id === "lvIn") longueVue(f);
   if (e.target.id === "qrPhoto") qrFromPhoto(f);
 });
 function readHash() {
@@ -853,12 +815,33 @@ function readHash() {
   if (S.loaded && S.me !== "maitre") scan(h); else S.pendingScan = h;
 }
 addEventListener("hashchange", readHash);
+const net = () => { $("#netBanner").hidden = navigator.onLine !== false; };
+addEventListener("online", net); addEventListener("offline", net); net();
 setInterval(() => { let done = false; document.querySelectorAll(".cd").forEach((el) => { const left = +el.dataset.until - now(); el.textContent = fmt(left); if (left <= 0) done = true; }); if (done) render(); }, 1000);
 
 /* ===== démarrage ===== */
+function news(a, b) {
+  if (S.role === "perroquet") {
+    if (b.step > a.step) toast("L'équipage a trouvé une nouvelle escale : " + (LIEUX[currentLieu(S.me)] || "") + ".");
+    else if (b.gage && !a.gage) toast("Cul sec ! Validez dans le panneau dès que le breuvage est fini.");
+    else if (b.frozenUntil > now() && !(a.frozenUntil > now())) toast("Boulet de canon : l'équipage est à l'arrêt.");
+  } else if (S.role === "joueur" && !S.testMode) {
+    const l = currentLieu(S.me); if (!l || b.step !== a.step) return;
+    const k = stage(S.me, l, b.unlocked[l]).key;
+    if ((b.hints[k] || 0) > (a.hints[k] || 0)) toast("Votre Perroquet vous a donné un indice !");
+  }
+}
 function start(store) {
   S.store = store;
-  ["rouge", "bleu"].forEach((t) => store.watch("teams/" + t, (d) => { S.teams[t] = d ? { ...freshTeam(), ...d } : null; S.loaded = true; render(); if (S.pendingScan && S.me !== "maitre" && S.loaded) { const c = S.pendingScan; S.pendingScan = null; scan(c); } }));
+  const got = { rouge: false, bleu: false };
+  ["rouge", "bleu"].forEach((t) => store.watch("teams/" + t, (d) => {
+    const prev = S.teams[t], was = S.loaded;
+    S.teams[t] = d ? { ...freshTeam(), ...d } : null;
+    got[t] = true; S.loaded = got.rouge && got.bleu;
+    if (was && t === S.me && prev && S.teams[t]) news(prev, S.teams[t]);
+    render();
+    if (S.loaded && S.pendingScan && S.me !== "maitre") { const c = S.pendingScan; S.pendingScan = null; scan(c); }
+  }));
   store.watch("game/meta", (d) => { S.meta = d || { attacksOff: false }; render(); });
   store.watch("game/butin", (d) => { S.butin = d || {}; if (S.me === "maitre") render(); });
   store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || S.tab === "carnet" || S.tab === "course") render(); });
@@ -881,8 +864,13 @@ function loadScript(src) { return new Promise((ok, ko) => { const sc = document.
       await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
       await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
       firebase.initializeApp(CONFIG.firebase);
-      return go(dbStore(firebase.firestore()));
-    } catch (e) { /* hors ligne : mode local */ }
+      return go(fsStore(firebase.firestore()));
+    } catch (e) {
+      /* pas de repli en local : ce téléphone jouerait tout seul dans son coin */
+      $("#app").innerHTML = `<div class="parch"><h2>Pas de liaison avec le navire</h2><p>Le téléphone n'arrive pas à joindre le journal de bord du Roi. Vérifiez le réseau (4G ou wifi), puis réessayez.</p><button class="team" id="retryBtn">Réessayer</button></div>`;
+      $("#retryBtn").onclick = () => { if (S.pendingScan) try { history.replaceState(null, "", "#" + S.pendingScan); } catch (x) {} location.reload(); };
+      return;
+    }
   }
   go(localStore());
 })();
