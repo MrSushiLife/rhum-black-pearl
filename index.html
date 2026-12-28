@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Rhum du Black Pearl</title>
+<meta name="claude:search" content="Application de chasse au trésor sur le thème pirate pour deux équipes, Rouge et Bleue. Chaque équipe scanne des QR codes, lit des énigmes sur parchemin, suit sa route sur une carte au trésor, achète des indices avec des pièces d'or et lance des attaques contre l'équipage adverse. Décor de mer de nuit avec un galion illustré, outils de décodage : morse, pavillons maritimes, alphabet des pirates et longue-vue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#081624;--sea:#0d2638;--wood:#24160c;--wood2:#3a2413;--gold:#e7b84a;--gold2:#a87920;--parch:#f2e1b5;--parch2:#dcc08a;--ink:#2a190a;--muted:#6e5230;--team:#c0392b;--team2:#7d1f16;--teamSoft:#f3c1b7}
+body.bleu{--team:#2f6db5;--team2:#173d6b;--teamSoft:#bcd3ee}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.small{line-height:1.35}
+html{background:var(--night)}
+body{margin:0;min-height:100vh;color:#efe5cf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:92px;background:radial-gradient(120% 60% at 50% 0%,#12314a 0%,var(--night) 60%) fixed}
+h1,h2,h3{font-family:"Pirata One",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .35em;letter-spacing:.01em}
+h2{font-size:30px}h3{font-size:23px}
+button,input{font:inherit}
+input{font-size:16px;min-height:46px;border-radius:10px;border:2px solid var(--parch2);padding:8px 12px;background:#fffaf0;color:var(--ink);width:100%}
+button{min-height:46px;border-radius:12px;padding:8px 16px;cursor:pointer;border:2px solid var(--gold2);background:linear-gradient(#f4cf6e,var(--gold) 55%,#c8952c);color:#2a190a;font-weight:800;box-shadow:0 3px 0 #6b4a12,inset 0 1px 0 #fff6}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #6b4a12}
+button.team{background:linear-gradient(var(--team),var(--team2));color:#fff;border-color:var(--gold2)}
+button.dark{background:var(--wood2);color:var(--parch);border-color:#5b3a1e;box-shadow:0 3px 0 #120a04}
+button:disabled{filter:grayscale(.8);opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px}
+.parch{position:relative;background:radial-gradient(circle at 15% 20%,#fff3cf 0,transparent 40%),radial-gradient(circle at 85% 80%,#e9cf97 0,transparent 45%),var(--parch);color:var(--ink);border-radius:6px 14px 8px 16px;padding:20px 18px;margin:16px 0;box-shadow:inset 0 0 34px rgba(110,62,18,.42),0 10px 24px rgba(0,0,0,.45)}
+.parch .muted{color:var(--muted)}
+.parch h2,.parch h3{color:#3b200c}
+.fell{font-family:"IM Fell English",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(#06111d,#0c2a40 70%,#0f3550);border-bottom:4px solid var(--gold2)}
+.hero svg.scene{display:block;width:100%;height:170px;margin-top:-36px}
+.hero .txt{position:relative;padding:18px 0 0;z-index:1}
+.hero .txt .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero h1{font-size:clamp(30px,8vw,48px);color:#fbefd2;text-shadow:0 3px 0 #000a;margin:0}
+.hero .sub{font-size:15px;color:#d7c9a8;text-shadow:0 1px 2px #000}
+.coin{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#fff1b3,#e7b84a 45%,#9a6b14);border:3px solid #7a5310;box-shadow:0 4px 0 #3d2905,0 0 0 4px #e7b84a55;color:#3b2405}
+.coin b{display:block;font-family:"Pirata One",serif;font-size:34px;font-weight:400;line-height:.9}
+.coin span{font-size:11px;font-weight:800;text-transform:lowercase}
+.wave{animation:sway 6s ease-in-out infinite alternate}
+.wave2{animation:sway 8s ease-in-out infinite alternate-reverse}
+.bob{animation:bob 4s ease-in-out infinite;transform-origin:200px 170px}
+@keyframes sway{to{transform:translateX(-24px)}}
+@keyframes bob{50%{transform:translateY(4px) rotate(-1.2deg)}}
+.banner{background:#000c;color:#f1dfb4;font-size:13px;padding:6px 14px;text-align:center;border-bottom:1px solid #fff2}
+</style>
+<header class="hero">
+  <div class="txt"><div class="wrap">
+    <div><h1 id="hTitle">Le Rhum du Black Pearl</h1><div class="sub" id="hSub">Le navire se prépare…</div></div>
+    <div class="coin" id="hPurse" hidden><div><b id="hCoins">0</b><span>pièces d'or</span></div></div>
+  </div></div>
+  <svg class="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8dc"/><stop offset=".7" stop-color="#f1dfa8"/><stop offset="1" stop-color="#f1dfa8" stop-opacity="0"/></radialGradient></defs>
+    <g fill="#fff" opacity=".8"><circle cx="30" cy="28" r="1"/><circle cx="80" cy="60" r=".8"/><circle cx="140" cy="20" r="1.2"/><circle cx="190" cy="48" r=".7"/><circle cx="240" cy="16" r="1"/><circle cx="300" cy="64" r=".9"/><circle cx="360" cy="30" r="1.1"/><circle cx="110" cy="90" r=".6"/><circle cx="215" cy="80" r=".8"/><circle cx="380" cy="86" r=".7"/></g>
+    <circle cx="322" cy="62" r="34" fill="url(#moon)"/><circle cx="322" cy="62" r="17" fill="#fbf1cf"/>
+    <path d="M0 150 Q100 136 200 146 T400 140 V200 H0Z" fill="#0d3049"/>
+    <g class="bob">
+      <path d="M118 148 L282 148 L268 176 Q200 186 134 176 Z" fill="#1a0f08"/>
+      <path d="M126 158 H274" stroke="var(--gold)" stroke-width="2"/>
+      <g fill="#e7b84a"><circle cx="150" cy="166" r="2"/><circle cx="175" cy="168" r="2"/><circle cx="200" cy="169" r="2"/><circle cx="225" cy="168" r="2"/><circle cx="250" cy="166" r="2"/></g>
+      <path d="M262 136 H290 L282 148 H262Z M110 140 H130 V148 H118Z" fill="#1a0f08"/>
+      <g stroke="#2b1a0e" stroke-width="3"><path d="M160 148V58M205 148V40M248 148V66"/></g>
+      <path d="M205 40 L300 136" stroke="#2b1a0e" stroke-width="1"/>
+      <g fill="#14141a" stroke="#000" stroke-width=".5">
+        <path d="M140 72 Q160 66 180 72 Q176 92 180 108 Q160 104 140 108 Q144 90 140 72Z"/>
+        <path d="M142 112 Q160 108 178 112 Q174 128 178 140 Q160 136 142 140 Q146 126 142 112Z"/>
+        <path d="M182 54 Q205 48 228 54 Q223 76 228 96 Q205 92 182 96 Q187 74 182 54Z"/>
+        <path d="M184 100 Q205 96 226 100 Q221 120 226 138 Q205 134 184 138 Q189 118 184 100Z"/>
+        <path d="M230 80 Q248 75 266 80 Q262 96 266 110 Q248 106 230 110 Q234 95 230 80Z"/>
+        <path d="M232 114 Q248 110 264 114 Q261 127 264 140 Q248 137 232 140 Q235 127 232 114Z"/>
+      </g>
+      <g fill="#e9e2cf" opacity=".9"><circle cx="205" cy="74" r="7"/><rect x="200" y="78" width="10" height="5" rx="1"/></g>
+      <g fill="#14141a"><circle cx="202.3" cy="73.5" r="1.8"/><circle cx="207.7" cy="73.5" r="1.8"/></g>
+      <path d="M197 86 L213 92 M213 86 L197 92" stroke="#e9e2cf" stroke-width="2"/>
+      <path d="M205 40 V26 L226 31 L205 36" fill="var(--team)"/>
+    </g>
+    <path class="wave2" d="M-20 172 Q20 164 60 172 T140 172 T220 172 T300 172 T380 172 T460 172 V200 H-20Z" fill="#0f3b5a" opacity=".9"/>
+    <path class="wave" d="M-30 182 Q10 175 50 182 T130 182 T210 182 T290 182 T370 182 T450 182 V200 H-30Z" fill="#082236"/>
+  </svg>
+</header>
+<div class="banner" id="modeBanner" hidden></div>
+
+<style>
+.voyage{margin:16px 0 0;padding:14px 12px 10px;border-radius:14px;background:#0a1e2fcc;border:1px solid #e7b84a44}
+.voyage .lbl{display:flex;justify-content:space-between;font-size:14px;color:#d7c9a8;margin-bottom:8px}
+.trail{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));align-items:center;position:relative}
+.trail::before{content:"";position:absolute;left:3%;right:3%;top:50%;border-top:2px dashed #e7b84a77}
+.stop{position:relative;justify-self:center;width:16px;height:16px;border-radius:50%;background:#0a1e2f;border:2px solid #e7b84a88}
+.stop.done{background:var(--team);border-color:var(--gold)}
+.stop.here{width:26px;height:26px;background:var(--gold);border:3px solid #fff;box-shadow:0 0 0 4px var(--team)}
+.stop.x{width:auto;height:auto;border:0;background:none;color:#e04b3a;font-family:"Pirata One",serif;font-size:26px;line-height:1}
+.seal{position:absolute;top:-14px;right:14px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--teamSoft),var(--team) 45%,var(--team2));box-shadow:0 3px 0 #0006;transform:rotate(-12deg)}
+.kicker{font-size:14px;color:var(--muted);font-weight:700;margin:0 0 4px}
+.enigme{font-family:"IM Fell English",Georgia,serif;font-size:23px;line-height:1.35;margin:12px 0;padding:14px 16px;background:#fff8e4aa;border-radius:8px;border-left:5px solid var(--team);overflow-wrap:anywhere}
+.hint{border-left:4px solid var(--gold2);padding:8px 12px;margin:10px 0;background:#f7e9c4;border-radius:0 8px 8px 0}
+.hint.sol{border-color:var(--team);background:var(--teamSoft);font-weight:700}
+.toast{position:fixed;left:12px;right:12px;bottom:100px;z-index:12;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:12px;background:var(--wood);color:var(--parch);border:2px solid var(--gold);box-shadow:0 10px 30px #000a;font-weight:700;animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateY(16px);opacity:0}}
+.shop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px dashed #6e523066}
+.shop:first-of-type{border-top:0}
+.shop .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wood2);color:var(--gold)}
+.shop b{font-size:18px}
+.pricebtn{min-width:76px;display:flex;align-items:center;justify-content:center;gap:6px}
+.pricebtn i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b3,#c8952c);border:1px solid #7a5310;display:inline-block}
+.digits{display:flex;gap:10px;flex-wrap:wrap}
+.digits span{width:60px;height:74px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(#3a2413,#1c1008);color:var(--gold);font-family:"Pirata One",serif;font-size:44px;border:2px solid var(--gold2);box-shadow:inset 0 4px 10px #000a}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:12px}
+.flags figure{margin:0;text-align:center;font-family:"Pirata One",serif;font-size:20px}
+.flags svg{width:100%;height:auto;border-radius:3px;box-shadow:0 2px 4px #0005}
+.log{list-style:none;margin:0;padding:0;font-size:15px}
+.log li{padding:8px 0;border-top:1px dashed #6e523055}
+.log time{font-weight:800;color:var(--team);margin-right:6px}
+.morse{columns:3;font-family:ui-monospace,monospace;font-size:15px;margin:0}
+canvas{max-width:100%;border-radius:10px;margin-top:10px}
+input[type=file]{border:2px dashed var(--parch2);background:#fff8e4;padding:10px}
+</style>
+<main class="wrap" id="app"><div class="parch"><h2>Le navire se prépare…</h2><p>Connexion au journal de bord du Roi de la Mer.</p></div></main>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:16px 0}
+.flagbtn{min-height:150px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:"Pirata One",serif;font-weight:400;font-size:30px;color:#fff;border:3px solid var(--gold2)}
+.flagbtn small{font-family:"Alegreya Sans",sans-serif;font-size:15px;font-weight:500;opacity:.9}
+.flagbtn.r{background:linear-gradient(#d94a3a,#7d1f16)}
+.flagbtn.b{background:linear-gradient(#4084d1,#173d6b)}
+.flagbtn.m{background:linear-gradient(#4a3019,#1c1008);color:var(--gold)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#3a2413,#1c1008);border-top:3px solid var(--gold2);box-shadow:0 -8px 20px #0008}
+nav.tabs button{background:none;border:0;border-radius:0;box-shadow:none;min-height:66px;padding:6px 2px;color:#cdb68a;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.tabs button:active{transform:none}
+nav.tabs svg{width:26px;height:26px}
+nav.tabs button[aria-current=true]{color:var(--gold);background:radial-gradient(circle at 50% 30%,#ffffff1a,transparent 70%);box-shadow:inset 0 3px 0 var(--team)}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle,#3a0d08ee,#05080ff5)}
+.overlay .parch{max-width:420px;width:100%}
+.big{font-family:"Pirata One",serif;font-size:72px;line-height:1;color:var(--team)}
+.shake{animation:shake .5s ease-in-out 2}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
+.qr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qr div{background:#fff;color:#000;border-radius:10px;padding:8px;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.qr img{width:100%;image-rendering:pixelated}
+.teamcard{border-top:8px solid var(--c)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px}
+.stats div b{display:block;font-family:"Pirata One",serif;font-size:34px;font-weight:400;line-height:1}
+</style>
+<nav class="tabs" id="tabs" hidden></nav>
+<div id="ov"></div>
+<div id="toastSlot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ===== RÉGLAGES DU MAÎTRE DU JEU (à modifier) ===== */
+const CONFIG = {
+  base: "https://mrsushilife.github.io/rhum-black-pearl/", // lien de l'appli, pour les QR codes
+  pins: { rouge: "1111", bleu: "2222", maitre: "0000" }, // codes secrets des Perroquets et du Maître
+  audio4: "audio/lieu4.mp3", // le message sonore qui mène au portail (lieu 4)
+  gps9: "", // ex. "N 47.2721 · O 2.4812" : affiché sur le parchemin qui mène au lieu 9
+  firebase: null // pour relier les téléphones hors de Claude : coller ici la config Firebase { apiKey, authDomain, projectId, ... }
+};
+
+const WORDS = ["", "ANCRE","SABRE","BOUSSOLE","CANON","TONNEAU","PERROQUET","VOILE","MOUSSE","CORSAIRE","GOUVERNAIL","HAMAC","LANTERNE","TRESOR","KRAKEN"];
+const BUTIN = ["", "DOUBLON", "PIASTRE", "LINGOT", "RUBIS"];
+const BUTIN_VAL = 10;
+const ROUTES = { rouge: [1,2,3,4,5,6,7,8,9,10,11,12,13,14], bleu: [1,14,13,12,11,10,9,8,7,6,5,4,3,2] };
+const CAPT = { rouge: "Capitaine Barbe-Rousse", bleu: "Capitaine Moule-Bleue" };
+const PERRO = { rouge: "Coco-Rhum", bleu: "Kiki-Tempête" };
+const HINT_PRICES = [5, 7, 10];
+const ATTACKS = [
+  { id: "boulet", n: "Boulet de canon", p: 10, d: "L'équipe adverse reste 5 minutes à l'arrêt à sa prochaine enveloppe. Autant qu'on veut." },
+  { id: "culsec", n: "Cul sec", p: 10, d: "À sa prochaine enveloppe, l'équipe adverse finit un breuvage avant de repartir. 1 fois par partie." },
+  { id: "riposte", n: "Riposte", p: 20, d: "Défense secrète : la prochaine attaque adverse se retourne contre l'attaquant. Tant qu'elle est active, vous ne pouvez pas attaquer. 1 fois par partie." }
+];
+const COOLDOWN = 10 * 60e3;
+const BOULET_MS = 5 * 60e3;
+const CULSEC_TXT = "Cul sec ! Finissez le breuvage avant de repartir. Entraide permise.";
+
+const LIEUX = { 1: "Les chiens du jardin", 2: "Le garage", 3: "Le calvaire", 4: "Le portail (la clôture)", 5: "Le rond-point", 6: "Hôtel Le Lichen", 7: "Plage de la Govelle", 8: "Parking de l'arche", 9: "Le point GPS", 10: "Loc × Henderlan", 11: "Henderlan × Pré Sucré", 12: "Ferme de Mélie", 13: "Arrêt de bus de Kermoisan", 14: "Kermoisan × Calvaire", 15: "Le grenier" };
+/* Une énigme par destination : elle est dans l'enveloppe rouge du lieu d'avant et dans la bleue du lieu d'après */
+const DEST = {
+  2: { n: "Le code de César", code: "GDQV OD FDYHUQH GHV FDUURVVHV", t: "Le Roi a fait glisser chaque lettre dans l'alphabet.", h: ["Chaque lettre a avancé du même nombre de crans.", "Reculez de 3 lettres : D devient A."], s: "Le garage (« Dans la caverne des carrosses »)" },
+  3: { n: "L'alphabet des pirates", pig: ["LA CROIX", "DEVANT", "LA MAISON"], t: "Chaque forme est une lettre. La grille est dans le Journal.", h: ["Ouvrez la grille de l'alphabet des pirates dans le Journal.", "Le premier mot est LA."], s: "Le calvaire (« La croix devant la maison »)" },
+  4: { n: "Le message sonore", audio: true, t: "Le Roi vous a laissé un message à écouter.", h: ["Réécoutez le message jusqu'au bout.", "C'est une maison de la famille, avec un portail."], s: "Le portail (lieu 4)" },
+  5: { n: "Devinette", t: "« Je vois la mer et les éoliennes de chez moi, je tourne en rond sans jamais m'arrêter. »", h: ["Les éoliennes sont au large.", "Il tourne… et les voitures aussi."], s: "Le rond-point" },
+  6: { n: "Le message du Roi", morse: "LICHEN", t: "Point court, trait long. Le Code des Sons est affiché près de vous.", h: ["Un point = un son court, un trait = un son long.", "Le mot a 6 lettres et commence par L."], s: "L'hôtel Le Lichen" },
+  7: { n: "Devinette", t: "« Là-bas, le surf est roi… »", h: ["Planches, vagues et combinaisons.", "Descendez vers la mer."], s: "La plage de la Govelle" },
+  8: { n: "Le road book", road: ["2e sortie du rond-point", "Continuez sur 100 m", "Au parking de l'arche, vous êtes arrivés"], h: ["Suivez les instructions dans l'ordre.", "Cherchez une arche à l'entrée d'un parking."], s: "Le parking de l'arche, 6 chemin de la Govelle" },
+  9: { n: "Les coordonnées", gps: true, t: "Rendez-vous au point indiqué sur votre parchemin. Tapez-le dans la Boussole (Outils).", h: ["La Boussole est dans l'onglet Outils.", "Elle ouvre le point sur la carte du téléphone."], s: "Le point GPS (lieu 9)" },
+  10: { n: "Le cap", t: "« Au nord : 20 pas avant la première intersection à gauche. »", h: ["Le nord est en haut de la carte du Royaume.", "Comptez vos pas à voix haute."], s: "Loc × Henderlan" },
+  11: { n: "La piste", t: "« Suivez le petit Poucet de Rotterdam… »", h: ["Rotterdam est aux Pays-Bas : quelle est leur couleur ?", "Cherchez des cailloux orange par terre."], s: "Henderlan × Pré Sucré" },
+  12: { n: "Devinette", t: "« Bande de crassous (pas crasseux !) : n'hésitez pas à acheter du savon… local si possible. »", h: ["On y vend du savon fait maison.", "Chez Mélie."], s: "La ferme de Mélie" },
+  13: { n: "Devinette", t: "« Pensez à prendre votre Pass Navigation pour votre prochain voyage. Ici, pas de retard. »", h: ["Le Pass Navigation est un titre de transport.", "Un endroit où l'on attend… sans retard."], s: "L'arrêt de bus de Kermoisan" },
+  14: { n: "Devinette", t: "« Début de la dernière ligne droite. Voiture dans un seul sens : vous pourrez la prendre… »", h: ["Cherchez un panneau de sens unique.", "Route de Kermoisan × rue du Calvaire."], s: "Route de Kermoisan × rue du Calvaire" },
+  15: { n: "Le cryptogramme", code: "24 · 26 · 8 · 8 · 22 · 7 · 7 · 22", t: "Chaque nombre cache une lettre. Le Roi compte à l'envers.", h: ["Chaque nombre est une lettre de l'alphabet.", "Le Roi compte à l'envers : Z = 1, A = 26."], s: "CASSETTE : la K7 du grenier" }
+};
+const PORTAIL = { n: "Le portail du Roi", t: "Le portail obéit au code écrit sur votre parchemin. Entrez. Le second code se cache dans la case notée sur la carte du Roi. Tapez-le ici pour découvrir votre prochaine énigme.", pw: "010127", h: ["Le second code est caché dans la propriété, dans la case notée sur la carte.", "Lignes = chiffres sur le côté, colonnes = lettres en bas."], s: "Le second code est 010127" };
+const DIG = { "rouge-4": [1, 1], "bleu-4": [3, 1], "rouge-8": [2, 7], "bleu-8": [2, 7], "rouge-12": [3, 1], "bleu-12": [1, 1] };
+const ORD = { 1: "1er", 2: "2e", 3: "3e" };
+const nextOf = (team, lieu) => { const r = ROUTES[team], i = r.indexOf(lieu); return i < r.length - 1 ? r[i + 1] : 15; };
+/* ce que l'équipe voit au lieu "lieu" ; unlocked = sceau du portail brisé */
+function stage(team, lieu, unlocked) {
+  if (lieu === 4 && !unlocked) return { ...PORTAIL, key: "4", sealed: true };
+  return { ...DEST[nextOf(team, lieu)], key: lieu === 4 ? "4u" : String(lieu), dest: nextOf(team, lieu) };
+}
+function pigJs(ch, s = 30) {
+  const ink = "#2a1a0b";
+  if (ch === " ") return `<svg width="${s * 0.6}" height="${s}"></svg>`;
+  const i = ch.charCodeAt(0) - 65; let p = [], d = "";
+  if (i < 18) {
+    const dot = i >= 9, k = i % 9, c = k % 3, r = Math.floor(k / 3);
+    if (c < 2) p.push(`M${s} 0V${s}`); if (c > 0) p.push(`M0 0V${s}`); if (r < 2) p.push(`M0 ${s}H${s}`); if (r > 0) p.push(`M0 0H${s}`);
+    if (dot) d = `<circle cx="${s / 2}" cy="${s / 2}" r="3" fill="${ink}"/>`;
+  } else {
+    const k = (i - 18) % 4, dot = i >= 22;
+    p.push([`M0 0L${s / 2} ${s}L${s} 0`, `M0 0L${s} ${s / 2}L0 ${s}`, `M${s} 0L0 ${s / 2}L${s} ${s}`, `M0 ${s}L${s / 2} 0L${s} ${s}`][k]);
+    const [cx, cy] = [[s / 2, s * 0.3], [s * 0.3, s / 2], [s * 0.7, s / 2], [s / 2, s * 0.7]][k];
+    if (dot) d = `<circle cx="${cx}" cy="${cy}" r="3" fill="${ink}"/>`;
+  }
+  return `<svg width="${s}" height="${s}" viewBox="-3 -3 ${s + 6} ${s + 6}"><path d="${p.join(" ")}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${d}</svg>`;
+}
+function morseSvg(word) {
+  return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0">` + [...word].map((c) => { let x = 0; const parts = (MORSE[c] || "").split("").map((m) => { const r = m === "." ? `<circle cx="${x + 6}" cy="6" r="5"/>` : `<rect x="${x}" y="1" width="30" height="10" rx="5"/>`; x += m === "." ? 18 : 38; return r; }).join(""); return `<svg width="${x}" height="12" fill="#2a1a0b">${parts}</svg>`; }).join(`<span style="font-family:'Pirata One',serif;color:#8a6a3a;font-size:22px">/</span>`) + `</div>`;
+}
+/* carte parchemin : en jeu (mode "jeu") ou en balade test (mode "test") */
+function stageHtml(team, lieu, unlocked, lvl, mode) {
+  const st = stage(team, lieu, unlocked);
+  let body = "";
+  if (st.code) body += `<div class="enigme" style="letter-spacing:.08em">${esc(st.code)}</div>`;
+  if (st.pig) body += `<div style="background:#fff8e4aa;border-radius:8px;padding:10px 12px;margin:12px 0">${st.pig.map((w) => `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0">${[...w].map((c) => pigJs(c)).join("")}</div>`).join("")}</div>`;
+  if (st.morse) body += morseSvg(st.morse) + `<div class="row"><button class="team" data-act="morse" data-text="${st.morse}">Écouter le message du Roi</button><span id="flash" style="width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>`;
+  if (st.audio) body += CONFIG.audio4 ? `<audio controls preload="none" src="${esc(CONFIG.audio4)}" style="width:100%;margin:10px 0"></audio>` : `<div class="hint">Le message sonore n'est pas encore chargé dans l'appli.</div>`;
+  if (st.road) body += `<ol class="enigme" style="padding-left:34px">${st.road.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>`;
+  if (st.gps && CONFIG.gps9) body += `<div class="enigme">${esc(CONFIG.gps9)}</div>`;
+  if (st.t && !st.code && !st.pig && !st.morse && !st.audio && !st.gps) body += `<div class="enigme">${esc(st.t)}</div>`;
+  else if (st.t) body += `<p class="small muted">${esc(st.t)}</p>`;
+  if (st.sealed) body += `<p class="kicker" style="margin-top:14px">${ICON.lock} Second code</p><form id="${mode === "test" ? "tpwForm" : "pwForm"}" class="row"><input id="${mode === "test" ? "tpwIn" : "pwIn"}" inputmode="numeric" placeholder="Second code" autocomplete="off" aria-label="Second code du portail" style="flex:1 1 180px"><button class="team">Déverrouiller</button></form>`;
+  const hints = (lvl >= 1 ? `<div class="hint"><b>Indice 1</b> · ${esc(st.h[0])}</div>` : "") + (lvl >= 2 ? `<div class="hint"><b>Indice 2</b> · ${esc(st.h[1])}</div>` : "") + (lvl >= 3 ? `<div class="hint sol">${st.sealed ? esc(st.s) : "Prochaine escale : " + esc(st.s)}</div>` : "");
+  const dg = DIG[team + "-" + lieu];
+  const digit = dg ? `<div class="hint"><b>Chiffre du coffre</b> · le ${ORD[dg[0]]} chiffre est <b>${dg[1]}</b></div>` : "";
+  return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Lieu ${lieu} · ${esc(LIEUX[lieu])}</p><h2>${esc(st.n)}</h2>${body}${digit}${hints}</div>`;
+}
+
+/* ===== utilitaires ===== */
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const codeOf = (team, n) => team[0] + pad(n) + "-" + WORDS[n].toLowerCase();
+const butinCode = (i) => "butin-" + i + "-" + BUTIN[i].toLowerCase();
+const other = (t) => (t === "rouge" ? "bleu" : "rouge");
+const now = () => Date.now();
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const freshTeam = () => ({ coins: 0, step: 0, hints: {}, unlocked: {}, digits: {}, pending: [], frozenUntil: 0, gage: null, lastAttack: 0, riposte: false, riposteUsed: false, culsecUsed: false, victoire: false });
+
+/* ===== stockage : partagé (db) ou local ===== */
+function localStore() {
+  const KEY = "bp-local-v2";
+  let data = {};
+  try { data = JSON.parse(ls.get(KEY) || "{}"); } catch (e) {}
+  const subs = {}; let evSubs = [];
+  const save = () => ls.set(KEY, JSON.stringify(data));
+  const notify = (p) => (subs[p] || []).forEach((cb) => cb(data[p] || null));
+  if (!data["teams/rouge"]) { data["teams/rouge"] = freshTeam(); data["teams/bleu"] = freshTeam(); data["game/meta"] = { attacksOff: false }; data["game/butin"] = {}; data.events = []; save(); }
+  addEventListener("storage", (e) => { if (e.key !== KEY) return; try { data = JSON.parse(e.newValue || "{}"); } catch (x) {} Object.keys(subs).forEach(notify); evSubs.forEach((cb) => cb(data.events || [])); });
+  return {
+    shared: false,
+    watch(p, cb) { (subs[p] = subs[p] || []).push(cb); cb(data[p] || null); },
+    async set(p, o) { data[p] = o; save(); notify(p); },
+    watchEvents(cb) { evSubs.push(cb); cb(data.events || []); },
+    async addEvent(e) { data.events = [e, ...(data.events || [])].slice(0, 30); save(); evSubs.forEach((cb) => cb(data.events)); }
+  };
+}
+function dbStore(db) {
+  return {
+    shared: true,
+    watch(p, cb) { db.doc(p).onSnapshot((s) => cb(s.exists ? { ...s.data() } : null), () => toast("Connexion perdue avec le navire.")); },
+    async set(p, o) { try { await db.doc(p).set(o); } catch (e) { toast("Le Roi n'a pas pu écrire dans le journal."); } },
+    watchEvents(cb) { try { db.collection("events").orderBy("t", "desc").limit(25).onSnapshot((q) => cb(q.docs.map((d) => d.data())), () => {}); } catch (e) {} },
+    async addEvent(e) { try { await db.doc("events/" + e.t + "-" + Math.random().toString(36).slice(2, 7)).set(e); } catch (x) {} }
+  };
+}
+
+/* ===== état ===== */
+const S = { me: ls.get("bp-team"), tab: "pont", teams: { rouge: null, bleu: null }, meta: { attacksOff: false }, butin: {}, events: [], perroOpen: false, maitreOpen: false, loaded: false, pendingScan: null, msg: null, store: null };
+
+function T() { return S.teams[S.me]; }
+async function patch(team, o) { const cur = { ...freshTeam(), ...(S.teams[team] || {}) }; const next = { ...cur, ...o }; S.teams[team] = next; await S.store.set("teams/" + team, next); render(); }
+async function log(msg, team) { await S.store.addEvent({ t: now(), team: team || "", msg }); }
+function toast(m) { S.msg = m; render(); setTimeout(() => { if (S.msg === m) { S.msg = null; render(); } }, 5000); }
+function currentLieu(t) { const tm = S.teams[t]; return tm && tm.step > 0 ? ROUTES[t][tm.step - 1] : null; }
+function finished(t) { return (S.teams[t]?.step || 0) >= 14; }
+
+/* ===== scan d'un QR / d'un code ===== */
+function parseCode(raw) {
+  const s = String(raw || "").trim().toLowerCase().replace(/^.*#/, "").replace(/\s+/g, "-");
+  let m = s.match(/^butin-(\d)-([a-z]+)$/);
+  if (m) { const i = +m[1]; return BUTIN[i] && BUTIN[i].toLowerCase() === m[2] ? { butin: i } : null; }
+  m = s.match(/^([rb])(\d\d)-([a-z]+)$/);
+  if (!m) return null;
+  const n = +m[2];
+  if (!WORDS[n] || WORDS[n].toLowerCase() !== m[3]) return null;
+  return { team: m[1] === "r" ? "rouge" : "bleu", n };
+}
+async function scan(raw) {
+  const c = parseCode(raw);
+  const t = S.me, tm = T();
+  if (!c) return toast("Ce code ne veut rien dire, moussaillon.");
+  if (!tm) return toast("La partie n'a pas encore commencé.");
+  if (c.butin) {
+    if (S.butin[c.butin]) return toast("Déjà pillé ! Un autre équipage est passé avant vous.");
+    await S.store.set("game/butin", { ...S.butin, [c.butin]: t });
+    await patch(t, { coins: tm.coins + BUTIN_VAL });
+    log(`${CAPT[t]} a pillé un butin de ${BUTIN_VAL} pièces !`, t);
+    return toast(`Butin ! +${BUTIN_VAL} pièces d'or.`);
+  }
+  if (c.team !== t) { await patch(t, { coins: Math.max(0, tm.coins - 3) }); log(`${CAPT[t]} a lu un parchemin qui n'était pas pour lui : −3 pièces.`, t); return toast("Ce parchemin n'est pas pour toi, moussaillon ! −3 pièces."); }
+  const route = ROUTES[t], idx = route.indexOf(c.n);
+  if (idx < tm.step) { S.tab = "pont"; return toast("Vous êtes déjà passés ici."); }
+  if (idx !== tm.step) return toast("Le Roi n'aime pas les tricheurs : ce n'est pas encore votre prochaine escale.");
+  const digits = { ...tm.digits }, dg = DIG[t + "-" + c.n];
+  if (dg) digits[dg[0]] = dg[1];
+  const o = { step: tm.step + 1, digits, pending: [] };
+  const pend = tm.pending || [];
+  const boulets = pend.filter((p) => p.k === "boulet").length;
+  if (boulets) o.frozenUntil = now() + boulets * BOULET_MS;
+  if (pend.some((p) => p.k === "culsec")) o.gage = CULSEC_TXT;
+  await patch(t, o);
+  log(`${CAPT[t]} a atteint l'escale ${tm.step + 1} : ${LIEUX[c.n]}.`, t);
+  if (boulets) log(`Boum ! ${CAPT[t]} est à l'arrêt pour écoper.`, t);
+  if (o.gage) log(`${CAPT[t]} doit faire cul sec !`, t);
+  S.tab = "pont";
+  toast(pend.length ? "Un sort vous attendait à cette escale !" : "Nouvelle escale trouvée !");
+}
+
+/* ===== actions ===== */
+async function buyHint(i) {
+  const t = S.me, tm = T(), lieu = currentLieu(t), cost = HINT_PRICES[i - 1];
+  if (!lieu) return;
+  const st = stage(t, lieu, tm.unlocked[lieu]);
+  if (tm.coins < cost) return toast("Votre bourse est trop légère.");
+  await patch(t, { coins: tm.coins - cost, hints: { ...tm.hints, [st.key]: i } });
+  log(`${CAPT[t]} a acheté un indice.`, t);
+}
+async function tryPassword(v) {
+  const t = S.me, tm = T(), lieu = currentLieu(t);
+  if (lieu !== 4) return;
+  if (norm(v) !== norm(PORTAIL.pw)) return toast("Le sceau résiste. Ce n'est pas le bon code.");
+  await patch(t, { unlocked: { ...tm.unlocked, 4: true } });
+  log(`${CAPT[t]} a brisé le sceau du portail.`, t);
+  toast("Le sceau se brise ! Voici votre prochaine énigme.");
+}
+async function attack(id) {
+  const t = S.me, o = other(t), me = { ...freshTeam(), ...T() }, foe = { ...freshTeam(), ...(S.teams[o] || {}) }, a = ATTACKS.find((x) => x.id === id);
+  if (S.meta.attacksOff) return toast("Le Roi a interdit les sorts pour le moment.");
+  if (me.coins < a.p) return toast("Pas assez de pièces pour ce sort.");
+  if (id === "riposte") {
+    if (me.riposteUsed) return toast("Votre Riposte a déjà servi.");
+    if (foe.riposte) {
+      await patch(t, { coins: me.coins - a.p, riposteUsed: true, riposte: false, pending: [...(me.pending || []), { k: "culsec" }] });
+      await patch(o, { riposte: false, pending: [...(foe.pending || []), { k: "culsec" }] });
+      log("KABOUM ! Les deux Ripostes ont explosé : cul sec pour les deux équipages à leur prochaine enveloppe !");
+      return toast("KABOUM ! L'adversaire avait déjà sa Riposte. Cul sec pour tout le monde à la prochaine enveloppe !");
+    }
+    await patch(t, { coins: me.coins - a.p, riposteUsed: true, riposte: true });
+    return toast("Riposte armée. Elle reste secrète.");
+  }
+  if (me.riposte) return toast("Votre Riposte est armée : vous ne pouvez pas attaquer tant qu'elle n'a pas servi.");
+  const wait = me.lastAttack + COOLDOWN - now();
+  if (wait > 0) return toast("Les canons refroidissent encore " + Math.ceil(wait / 60e3) + " min.");
+  if (id === "culsec" && me.culsecUsed) return toast("Votre Cul sec a déjà été lancé.");
+  if (finished(o)) return toast("L'équipage adverse a fini son parcours : le sort ne le toucherait plus.");
+  const mine = { coins: me.coins - a.p, lastAttack: now() };
+  if (id === "culsec") mine.culsecUsed = true;
+  if (foe.riposte) {
+    await patch(o, { riposte: false });
+    await patch(t, { ...mine, pending: [...(me.pending || []), { k: id }] });
+    log(`Riposte ! Le ${a.n} de ${CAPT[t]} s'est retourné contre lui.`);
+    return toast(`Riposte adverse ! Votre ${a.n} se retourne contre vous, à votre prochaine enveloppe.`);
+  }
+  await patch(t, mine);
+  await patch(o, { pending: [...(foe.pending || []), { k: id }] });
+  log("Des canons grondent au loin… un sort a été lancé.");
+  toast(a.n + " lancé ! Il frappera à leur prochaine enveloppe.");
+}
+
+/* ===== morse ===== */
+const MORSE = { A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----." };
+let actx;
+function playMorse(text) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return toast("Le son est bloqué sur cet appareil."); }
+  const u = 0.12; let t = actx.currentTime + 0.1;
+  const flash = $("#flash");
+  [...text.toUpperCase()].forEach((ch) => {
+    if (ch === " ") { t += u * 4; return; }
+    (MORSE[ch] || "").split("").forEach((s) => {
+      const d = s === "." ? u : u * 3;
+      const osc = actx.createOscillator(), g = actx.createGain();
+      osc.frequency.value = 640; osc.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.4, t + 0.01); g.gain.setValueAtTime(0.4, t + d - 0.01); g.gain.linearRampToValueAtTime(0, t + d);
+      osc.start(t); osc.stop(t + d);
+      if (flash) { const on = (t - actx.currentTime) * 1000, len = d * 1000; setTimeout(() => flash.style.background = "#fff", on); setTimeout(() => flash.style.background = "#2a1c0c", on + len); }
+      t += d + u;
+    });
+    t += u * 2;
+  });
+}
+
+/* ===== pavillons et alphabet des pirates ===== */
+const C = { R: "#d62828", Y: "#f4c430", B: "#1d3e8a", W: "#ffffff", K: "#111111" };
+const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[c]}"/>`;
+const p = (pts, c) => `<polygon points="${pts}" fill="${C[c]}"/>`;
+const FLAG = {
+  A: r(0,0,30,40,"W") + p("30,0 60,0 45,20 60,40 30,40","B"),
+  B: p("0,0 60,0 45,20 60,40 0,40","R"),
+  C: r(0,0,60,8,"B")+r(0,8,60,8,"W")+r(0,16,60,8,"R")+r(0,24,60,8,"W")+r(0,32,60,8,"B"),
+  D: r(0,0,60,40,"Y")+r(0,10,60,20,"B"),
+  E: r(0,0,60,20,"B")+r(0,20,60,20,"R"),
+  F: r(0,0,60,40,"W")+p("30,0 60,20 30,40 0,20","R"),
+  G: [0,1,2,3,4,5].map((i)=>r(i*10,0,10,40,i%2?"B":"Y")).join(""),
+  H: r(0,0,30,40,"W")+r(30,0,30,40,"R"),
+  I: r(0,0,60,40,"Y")+`<circle cx="30" cy="20" r="10" fill="${C.K}"/>`,
+  J: r(0,0,60,40,"B")+r(0,13,60,14,"W"),
+  K: r(0,0,30,40,"Y")+r(30,0,30,40,"B"),
+  L: r(0,0,30,20,"Y")+r(30,0,30,20,"K")+r(0,20,30,20,"K")+r(30,20,30,20,"Y"),
+  M: r(0,0,60,40,"B")+`<path d="M0 0L60 40M60 0L0 40" stroke="${C.W}" stroke-width="8"/>`,
+  N: [0,1,2,3].flatMap((i)=>[0,1,2,3].map((j)=>r(i*15,j*10,15,10,(i+j)%2?"W":"B"))).join(""),
+  O: p("0,0 60,0 60,40","R")+p("0,0 0,40 60,40","Y"),
+  P: r(0,0,60,40,"B")+r(20,13,20,14,"W"),
+  Q: r(0,0,60,40,"Y"),
+  R: r(0,0,60,40,"R")+r(25,0,10,40,"Y")+r(0,15,60,10,"Y"),
+  S: r(0,0,60,40,"W")+r(20,13,20,14,"B"),
+  T: r(0,0,20,40,"R")+r(20,0,20,40,"W")+r(40,0,20,40,"B"),
+  U: r(0,0,30,20,"R")+r(30,0,30,20,"W")+r(0,20,30,20,"W")+r(30,20,30,20,"R"),
+  V: r(0,0,60,40,"W")+`<path d="M0 0L60 40M60 0L0 40" stroke="${C.R}" stroke-width="8"/>`,
+  W: r(0,0,60,40,"B")+r(8,7,44,26,"W")+r(18,14,24,12,"R"),
+  X: r(0,0,60,40,"W")+r(25,0,10,40,"B")+r(0,15,60,10,"B"),
+  Y: r(0,0,60,40,"Y")+[-40,-26,-12,2,16,30,44,58].map((x)=>`<path d="M${x} 0L${x+40} 40" stroke="${C.R}" stroke-width="6"/>`).join(""),
+  Z: p("0,0 30,20 0,40","K")+p("0,0 60,0 30,20","Y")+p("60,0 60,40 30,20","B")+p("0,40 60,40 30,20","R")
+};
+const flagSvg = (l) => `<svg viewBox="0 0 60 40" role="img" aria-label="Pavillon ${l}" style="overflow:hidden">${FLAG[l]}</svg>`;
+function pigpenSvg() {
+  const grid = (ox, letters, dots) => {
+    let s = `<path d="M${ox+40} 10V130M${ox+80} 10V130M${ox} 50H${ox+120}M${ox} 90H${ox+120}" stroke="#2a1c0c" stroke-width="3"/>`;
+    letters.forEach((l, i) => { const x = ox + 20 + (i % 3) * 40, y = 30 + Math.floor(i / 3) * 40; s += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#2a1c0c">${l}</text>` + (dots ? `<circle cx="${x + 12}" cy="${y - 10}" r="3" fill="#b3261e"/>` : ""); });
+    return s;
+  };
+  const cross = (ox, letters, dots) => {
+    let s = `<path d="M${ox} 10L${ox+100} 110M${ox+100} 10L${ox} 110" stroke="#2a1c0c" stroke-width="3"/>`;
+    [[50, 35], [22, 64], [78, 64], [50, 95]].forEach(([x, y], i) => { s += `<text x="${ox + x}" y="${y}" text-anchor="middle" font-size="18" font-weight="700" fill="#2a1c0c">${letters[i]}</text>` + (dots ? `<circle cx="${ox + x + 12}" cy="${y - 14}" r="3" fill="#b3261e"/>` : ""); });
+    return s;
+  };
+  return `<svg viewBox="0 0 560 270" role="img" aria-label="Grille de l'alphabet des pirates" style="width:100%;height:auto">${grid(10,"ABCDEFGHI".split(""),false)}${grid(150,"JKLMNOPQR".split(""),true)}${cross(300,"STUV".split(""),false)}${cross(430,"WXYZ".split(""),true)}<text x="10" y="160" font-size="14" fill="#6b5330">Chaque lettre se dessine avec la forme de sa case. Un point rouge = la lettre avec un point.</text></svg>`;
+}
+
+/* ===== Longue-vue : filtre rouge ===== */
+function longueVue(file) {
+  const img = new Image();
+  img.onload = () => {
+    const cv = $("#lvCanvas"); if (!cv) return;
+    const scale = Math.min(1, 1000 / img.width);
+    cv.width = img.width * scale; cv.height = img.height * scale;
+    const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const d = ctx.getImageData(0, 0, cv.width, cv.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { let v = (a[i] - 128) * 1.8 + 128; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = v; a[i + 1] = v * 0.85; a[i + 2] = v * 0.8; }
+    ctx.putImageData(d, 0, 0); URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+async function qrFromPhoto(file) {
+  if (!("BarcodeDetector" in window)) return toast("Ce téléphone ne lit pas les QR dans une photo : tapez le mot de passe écrit sous le QR.");
+  try { const bmp = await createImageBitmap(file); const res = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp); if (!res.length) return toast("Aucun QR code trouvé sur la photo."); scan(res[0].rawValue); } catch (e) { toast("Lecture du QR impossible : tapez le mot de passe."); }
+}
+
+/* ===== rendu ===== */
+const ICON = {
+  pont: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M4.9 19.1l2.9-2.9M16.2 7.8l2.9-2.9"/></svg>',
+  indices: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v2h4V3"/><path d="M7 7h10l-1 11H8z"/><path d="M12 10c-1.4 1.6-1.4 3.4 0 5 1.4-1.6 1.4-3.4 0-5z" fill="currentColor"/><path d="M6 21h12"/></svg>',
+  arsenal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l13-6 2 4-13 6z"/><circle cx="8" cy="18" r="3"/><path d="M18 10l3-1M19 6l1-2M21 13l2 1"/></svg>',
+  journal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>',
+  outils: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l14-8 2 3.5-14 8z"/><path d="M15 8.2l1.6 2.8M7 13l1.6 2.8"/><path d="M19.5 9.5L22 8"/></svg>',
+  perroquet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C11 4 5 10 4 20"/><path d="M20 4c0 7-4 12-11 13"/><path d="M8 12l4 1M11 8l4 1"/></svg>',
+  key: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  map: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  anchor: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M8 11h8M5 14c0 4 3 6 7 6s7-2 7-6"/></svg>',
+  ball: '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="13" r="7" fill="currentColor"/><path d="M15 6l3-3" stroke="currentColor" stroke-width="2"/></svg>',
+  fog: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h14M6 13h15M3 17h12"/></svg>',
+  sick: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 14c3-3 5 3 8 0s5 3 8 0 3 0 4 0M2 19c3-3 5 3 8 0s5 3 8 0"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V3M5 4h12l-3 4 3 4H5"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>'
+};
+const ATK_IC = { boulet: "ball", culsec: "sick", riposte: "shield" };
+const timeTxt = (t) => esc(new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
+const coinBtn = (attrs, n, dis) => `<button class="pricebtn" ${attrs} ${dis ? "disabled" : ""}><i></i>${n}</button>`;
+
+function render() {
+  document.body.className = S.me === "bleu" ? "bleu" : "";
+  const app = $("#app"), tabs = $("#tabs");
+  $("#modeBanner").hidden = !S.store || S.store.shared;
+  $("#modeBanner").textContent = "Mode essai : partie enregistrée sur ce téléphone seulement.";
+  $("#toastSlot").innerHTML = S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : "";
+  if (!S.me) { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le Rhum du Black Pearl"; $("#hSub").textContent = "Qui ose réclamer le navire ?"; app.innerHTML = pickHtml(); $("#ov").innerHTML = ""; return; }
+  if (S.me === "maitre") { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le trône du Roi"; $("#hSub").textContent = "Maître du jeu · il voit tout, il sait tout"; app.innerHTML = maitreHtml(); $("#ov").innerHTML = ""; drawQrs(); return; }
+  if (S.me === "test") {
+    $("#hPurse").hidden = true; $("#hTitle").textContent = "Mode test"; $("#hSub").textContent = "Balade libre du Maître du jeu";
+    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
+    if (!["test", "journal", "outils"].includes(S.tab)) S.tab = "test";
+    tabs.innerHTML = [["test", "Énigmes", ICON.map], ["journal", "Journal", ICON.journal], ["outils", "Outils", ICON.outils]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
+    const keepT = S.tab === "outils" && app.dataset.tab === "outils" && $("#lvCanvas");
+    if (!keepT) { app.innerHTML = ({ test: testHtml, journal: journalHtml, outils: outilsHtml })[S.tab](); app.dataset.tab = S.tab; }
+    overlays(); return;
+  }
+  tabs.style.gridTemplateColumns = "";
+  const tm = T();
+  $("#hTitle").textContent = S.me === "rouge" ? "Équipage Rouge" : "Équipage Bleu";
+  $("#hSub").textContent = CAPT[S.me] + " · Perroquet " + PERRO[S.me];
+  $("#hPurse").hidden = !tm; $("#hCoins").textContent = tm ? tm.coins : 0;
+  tabs.hidden = false;
+  const TABS = [["pont", "Pont"], ["indices", "Indices"], ["arsenal", "Arsenal"], ["journal", "Journal"], ["outils", "Outils"], ["perroquet", "Perroquet"]];
+  tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k]}${n}</button>`).join("");
+  if (!tm) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
+  const views = { pont: pontHtml, indices: indicesHtml, arsenal: arsenalHtml, journal: journalHtml, outils: outilsHtml, perroquet: perroquetHtml };
+  const keep = S.tab === "outils" && app.dataset.tab === "outils" && $("#lvCanvas");
+  if (!keep) { app.innerHTML = views[S.tab](); app.dataset.tab = S.tab; }
+  overlays();
+}
+function msgHtml() { return ""; }
+function voyageHtml(t, tm) {
+  const route = ROUTES[t];
+  const dots = route.map((n, i) => { const cls = i < tm.step - 1 ? "done" : i === tm.step - 1 ? "here" : ""; return `<span class="stop ${cls}" title="Escale ${i + 1}"></span>`; }).join("");
+  const fin = tm.step >= 14 ? "here" : "";
+  return `<div class="voyage"><div class="lbl"><span>Route du ${t === "rouge" ? "Capitaine Barbe-Rousse" : "Capitaine Moule-Bleue"}</span><b>${tm.step} / 14</b></div><div class="trail">${dots}<span class="stop x ${fin}" title="Le coffre">X</span></div></div>`;
+}
+function pickHtml() {
+  return `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Proclamation du Roi de la Mer</p><h2>Oyez, moussaillons !</h2><p class="fell" style="font-size:19px">Le Rhum Sacré du Black Pearl a disparu. L'équipage qui le retrouvera prendra la barre du navire. L'autre frottera le pont jusqu'à ce qu'il brille.</p><p class="muted small">Choisissez l'équipage de ce téléphone. Le choix reste en mémoire.</p></div>
+  <div class="pick">
+    <button class="flagbtn r" data-pick="rouge">${ICON.flag.replace('width="22" height="22"', 'width="48" height="48"')}Équipage Rouge<small>Capitaine Barbe-Rousse</small></button>
+    <button class="flagbtn b" data-pick="bleu">${ICON.flag.replace('width="22" height="22"', 'width="48" height="48"')}Équipage Bleu<small>Capitaine Moule-Bleue</small></button>
+    <button class="flagbtn m" data-pick="maitre">${ICON.lock.replace('width="22" height="22"', 'width="40" height="40"')}Maître du jeu<small>Le Roi de la Mer</small></button>
+    <button class="flagbtn m" data-pick="test" style="background:linear-gradient(#2f5f4f,#12302a);color:#f1dfb4">${ICON.map.replace('width="22" height="22"', 'width="40" height="40"')}Mode test<small>Balade libre dans toutes les énigmes</small></button>
+  </div>`;
+}
+function pontHtml() {
+  const t = S.me, tm = T(), lieuN = currentLieu(t);
+  let html = voyageHtml(t, tm);
+  if (tm.victoire) html += `<div class="parch" style="text-align:center"><div class="seal">${ICON.anchor}</div><h2 style="font-size:40px">Le Rhum Sacré est à vous !</h2><p class="fell" style="font-size:20px">Vous êtes désormais l'équipage du Black Pearl. Arrr !</p></div>`;
+  if (!lieuN) html += `<div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Avant de lever l'ancre</p><h2>Le grand départ</h2><p>D'abord le blind test. À la fin, le Roi répartit les pièces et donne la devinette qui mène aux gardiens à quatre pattes.</p><p>Là-bas, trouvez l'enveloppe de votre couleur et scannez-la.</p></div>`;
+  else { const st = stage(t, lieuN, tm.unlocked[lieuN]); html += stageHtml(t, lieuN, tm.unlocked[lieuN], tm.hints[st.key] || 0, "jeu"); }
+  if (tm.step >= 14) html += `<div class="parch"><p class="kicker">Dernière escale</p><h2>Cap sur le coffre</h2><p>Votre dernière énigme mène au trésor. Le 4e chiffre est sur le coffre : comptez bien les têtes de mort, toutes.</p></div>`;
+  html += `<div class="parch"><p class="kicker">${tm.step >= 14 ? "Butin" : "Escale suivante ou butin"}</p><h3>Scannez un parchemin</h3><p class="small muted">Visez le QR avec l'appareil photo du téléphone, ou tapez le code écrit dessous.</p>
+    <form id="scanForm" class="row"><input id="scanIn" placeholder="ex. r02-sabre" autocomplete="off" autocapitalize="off" aria-label="Code du parchemin" style="flex:1 1 180px"><button class="team">Valider</button></form>
+    <p class="small muted" style="margin:14px 0 4px">Ou une photo du QR :</p><input type="file" accept="image/*" capture="environment" id="qrPhoto" aria-label="Photo du QR code"></div>`;
+  return html;
+}
+function indicesHtml() {
+  const t = S.me, tm = T(), lieuN = currentLieu(t);
+  let html = `<div class="parch"><p class="kicker">Échoppe du Roi de la Mer</p><h2>Indices à vendre</h2>`;
+  if (!lieuN) return html + `<p>L'échoppe ouvre dès votre première escale.</p></div>`;
+  const st = stage(t, lieuN, tm.unlocked[lieuN]), lvl = tm.hints[st.key] || 0;
+  const rows = [["key", "Indice 1", "Une piste"], ["eye", "Indice 2", "La méthode presque complète"], ["x", "Indice 3", st.sealed ? "Le second code" : "La prochaine escale"]];
+  html += `<p class="small muted">Énigme en cours : <b>${esc(st.n)}</b>. Les indices s'achètent dans l'ordre et s'affichent sur le Pont.</p>`
+    + rows.map(([ic, n, d], i) => `<div class="shop"><span class="ic">${ICON[ic]}</span><div><b>${n}</b><br><span class="small muted">${d}</span></div>${coinBtn(`data-buy="${i + 1}"`, HINT_PRICES[i], lvl !== i)}</div>`).join("");
+  return html + `</div>`;
+}
+/* ===== Mode test : balade libre ===== */
+const TS = { team: "rouge", idx: 0, unlocked: {}, lvl: {} };
+function testHtml() {
+  const route = ROUTES[TS.team], lieu = route[TS.idx], st = stage(TS.team, lieu, TS.unlocked[TS.team + "-" + lieu]);
+  const lvl = TS.lvl[TS.team + st.key] || 0;
+  const dots = route.map((n, i) => `<button class="${i === TS.idx ? "team" : "dark"}" data-t="go" data-i="${i}" style="min-width:44px;padding:6px 8px">${n}</button>`).join("");
+  return `<div class="parch"><p class="kicker">Mode test · rien n'est enregistré</p><h2>Balade du Maître du jeu</h2><p class="small muted">Choisissez une équipe et un lieu : vous voyez exactement ce que l'équipe y lit, sans scanner ni payer.</p>
+    <div class="row"><button class="${TS.team === "rouge" ? "team" : "dark"}" data-t="team" data-v="rouge" style="${TS.team === "rouge" ? "background:linear-gradient(#d94a3a,#7d1f16)" : ""}">Route Rouge</button><button class="${TS.team === "bleu" ? "team" : "dark"}" data-t="team" data-v="bleu" style="${TS.team === "bleu" ? "background:linear-gradient(#4084d1,#173d6b)" : ""}">Route Bleue</button></div>
+    <p class="small" style="margin:12px 0 6px">Ordre des lieux :</p><div class="row" style="gap:6px">${dots}</div></div>
+  ${stageHtml(TS.team, lieu, TS.unlocked[TS.team + "-" + lieu], lvl, "test")}
+  <div class="parch"><h3>Tester</h3><div class="row"><button data-t="hint" ${lvl >= 3 ? "disabled" : ""}>Voir l'indice ${Math.min(lvl + 1, 3)}</button><button class="dark" data-t="reset">Remettre à zéro ce lieu</button></div>
+    <div class="row" style="margin-top:10px"><button class="dark" data-t="prev" ${TS.idx === 0 ? "disabled" : ""}>Lieu précédent</button><button class="team" data-t="next" ${TS.idx >= route.length - 1 ? "disabled" : ""}>Lieu suivant</button></div>
+    <h3 style="margin-top:18px">Les sorts</h3><div class="row"><button class="dark" data-t="boulet">Simuler un Boulet (10 s)</button><button class="dark" data-t="culsec">Simuler un Cul sec</button></div>
+    <p class="small muted" style="margin-top:12px">Les outils (Longue-vue, Morse, Boussole) et le Journal sont dans les onglets du bas.</p></div>
+  <p><button class="dark" data-act="quit">Quitter le mode test</button></p>`;
+}
+
+function arsenalHtml() {
+  const tm = { ...freshTeam(), ...T() }, wait = tm.lastAttack + COOLDOWN - now();
+  const state = S.meta.attacksOff ? "Le Roi a interdit les sorts." : tm.riposte ? "Votre Riposte est armée : pas d'attaque tant qu'elle n'a pas servi." : wait > 0 ? `Canons en refroidissement : ${Math.ceil(wait / 60e3)} min.` : "Canons chargés. Une attaque toutes les 10 minutes.";
+  const dis = (a) => S.meta.attacksOff || (a.id === "riposte" ? tm.riposteUsed : tm.riposte || wait > 0 || (a.id === "culsec" && tm.culsecUsed));
+  const tag = (a) => a.id === "riposte" ? (tm.riposte ? " · armée" : tm.riposteUsed ? " · utilisée" : "") : a.id === "culsec" && tm.culsecUsed ? " · utilisé" : "";
+  return `<div class="parch"><p class="kicker">Sainte-Barbe du navire</p><h2>L'Arsenal</h2><div class="hint">${state}</div>
+  ${ATTACKS.map((a) => `<div class="shop"><span class="ic">${ICON[ATK_IC[a.id]]}</span><div><b>${a.n}${tag(a)}</b><br><span class="small muted">${a.d}</span></div>${coinBtn(`data-atk="${a.id}"`, a.p, dis(a))}</div>`).join("")}
+  <p class="small muted" style="margin-top:10px">Kaboum : si vous armez votre Riposte alors que l'adversaire a déjà la sienne, les deux explosent. Cul sec pour les deux équipages à leur prochaine enveloppe.</p></div>`;
+}
+function journalHtml() {
+  const tm = S.me === "test" ? { digits: { 1: 1, 2: 7, 3: 1 } } : T();
+  return `<div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Code du cadenas</h2><div class="digits">${[1, 2, 3, 4].map((i) => `<span>${i === 4 ? "?" : tm.digits[i] ?? "·"}</span>`).join("")}</div><p class="small muted">Le 4e chiffre est sur le coffre lui-même.</p></div>
+  <div class="parch"><p class="kicker">Carnet du maître d'équipage</p><h2>Alphabet des pirates</h2>${pigpenSvg()}</div>
+  <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
+  <div class="parch"><h2>Livre des pavillons</h2><div class="flags">${Object.keys(FLAG).map((l) => `<figure>${flagSvg(l)}<figcaption>${l}</figcaption></figure>`).join("")}</div></div>
+  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
+}
+function outilsHtml() {
+  return `<div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Longue-vue</h2><p class="small muted">Photographiez un parchemin : le filtre rouge efface les gribouillis rouges et révèle le message caché.</p>
+    <input type="file" accept="image/*" capture="environment" id="lvIn" aria-label="Photo pour la Longue-vue"><canvas id="lvCanvas" width="0" height="0"></canvas></div>
+  <div class="parch"><h2>Le Morse</h2><form id="morseForm" class="row"><input id="morseIn" placeholder="Texte à jouer" aria-label="Texte en morse" style="flex:1 1 180px"><button class="team">Jouer</button></form><span id="flash" style="margin-top:12px;width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>
+  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées décodées, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Latitude, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Longitude, ex. -2.48" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>`;
+}
+function perroquetHtml() {
+  const t = S.me, tm = T();
+  if (!S.perroOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Réservé au Perroquet</p><h2>${PERRO[t]}</h2><p>Les moussaillons regardent ailleurs. Arrr.</p><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code secret" aria-label="Code secret du Perroquet" style="max-width:200px;text-align:center"><button class="team">Ouvrir</button></form></div>`;
+  const btn = (d, n) => `<button class="${d < 0 ? "dark" : ""}" data-coins="${d}">${n}</button>`;
+  return `<div class="parch"><p class="kicker">Panneau secret</p><h2>${PERRO[t]}</h2>
+    ${tm.gage ? `<div class="hint sol">${esc(tm.gage)}</div><button class="team" data-act="gage">Le breuvage est fini</button>` : `<p class="small muted">Aucun Cul sec en cours.</p>`}</div>
+  <div class="parch"><h3>Corriger les pièces</h3><div class="row">${btn(1, "+1")}${btn(5, "+5")}${btn(10, "+10")}${btn(-1, "−1")}${btn(-5, "−5")}${btn(-10, "−10")}</div>
+    <form id="coinForm" class="row" style="margin-top:12px"><input id="coinIn" inputmode="numeric" placeholder="Autre montant, ex. -4" aria-label="Pièces à ajouter ou retirer" style="flex:1 1 160px"><button>Appliquer</button></form></div>
+  <div class="parch"><h3>Final</h3><button class="team" data-act="victoire" ${tm.victoire ? "disabled" : ""}>Le coffre est ouvert !</button>
+    <p style="margin:18px 0 0"><button class="dark" data-act="lock">Refermer le panneau</button></p></div>`;
+}
+function maitreHtml() {
+  if (!S.maitreOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Accès royal</p><h2>Le trône du Roi</h2><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code du Maître" aria-label="Code du Maître du jeu" style="max-width:200px;text-align:center"><button>Entrer</button></form></div><p><button class="dark" data-act="quit">Changer d'équipage</button></p>`;
+  const tCard = (t) => { const tm = S.teams[t], c = t === "rouge" ? "#c0392b" : "#2f6db5"; if (!tm) return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}</h3><p>Pas encore lancé.</p></div>`; const l = currentLieu(t);
+    const flags = [tm.riposte ? "Riposte armée" : "", (tm.pending || []).length ? (tm.pending || []).map((p) => p.k === "boulet" ? "Boulet en attente" : "Cul sec en attente").join(", ") : "", tm.frozenUntil > now() ? "à l'arrêt" : "", tm.gage ? "Cul sec en cours" : ""].filter(Boolean).join(" · ");
+    return `<div class="parch teamcard" style="--c:${c}"><h3>${CAPT[t]}${tm.victoire ? " · victoire !" : ""}</h3><div class="stats"><div><b>${tm.coins}</b><span class="small muted">pièces</span></div><div><b>${tm.step}/14</b><span class="small muted">escales</span></div><div><b>${[1, 2, 3].map((i) => tm.digits[i] ?? "·").join(" ")}</b><span class="small muted">chiffres</span></div></div>
+    <p class="small">${l ? esc(LIEUX[l]) : "Au départ"}${flags ? " · " + esc(flags) : ""}</p>
+    <div class="row"><button class="dark" data-m="${t}" data-d="-1">Escale −1</button><button class="dark" data-m="${t}" data-d="1">Escale +1</button><button data-m="${t}" data-d="unfreeze">Lever les sorts</button></div></div>`; };
+  const pill = Object.keys(S.butin || {}).length;
+  return `<div class="parch"><p class="kicker">Jeu 1</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div></div>
+  <div class="parch"><p class="kicker">Commandes royales</p><h2>La partie</h2><div class="row"><button class="team" data-act="new">Nouvelle partie</button><button data-act="toggleAtk">${S.meta.attacksOff ? "Autoriser les sorts" : "Interdire les sorts"}</button></div><p class="small muted">Nouvelle partie remet tout à zéro sur les deux téléphones, butin compris. Butin pillé : ${pill} sur 4.</p></div>
+  ${tCard("rouge")}${tCard("bleu")}
+  <div class="parch"><h2>QR codes à imprimer</h2><p class="small muted">Chaque QR ouvre l'appli sur le bon parchemin. Écrivez le code sous chaque QR, pour le cas où le scan ne marche pas.</p><div class="qr" id="qrList"></div></div>
+  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 20).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>
+  <p><button class="dark" data-act="quit">Changer d'équipage</button></p>`;
+}
+function drawQrs() {
+  const box = $("#qrList"); if (!box || box.childElementCount) return;
+  const items = [];
+  ["rouge", "bleu"].forEach((t) => ROUTES[t].forEach((n) => items.push({ col: t === "rouge" ? "#c0392b" : "#2f6db5", lbl: (t === "rouge" ? "Rouge" : "Bleu") + " · lieu " + n, sub: LIEUX[n], c: codeOf(t, n) })));
+  [1, 2, 3, 4].forEach((i) => items.push({ col: "#e7b84a", lbl: "Butin " + i, sub: BUTIN_VAL + " pièces", c: butinCode(i) }));
+  box.innerHTML = items.map((it) => {
+    let img = "";
+    try { const q = qrcode(0, "M"); q.addData(CONFIG.base + "#" + it.c); q.make(); img = q.createImgTag(4, 8); } catch (e) { img = ""; }
+    return `<div style="border-top:6px solid ${it.col}">${img}<b>${esc(it.lbl)}</b><br>${esc(it.sub)}<br><code>${it.c}</code></div>`;
+  }).join("");
+}
+let ovTimer;
+function overlays() {
+  const tm = S.me === "test" ? TS : T(), ov = $("#ov");
+  clearTimeout(ovTimer);
+  if (tm && tm.frozenUntil > now()) {
+    const s = Math.ceil((tm.frozenUntil - now()) / 1000), first = !ov.querySelector(".frozen");
+    ov.innerHTML = `<div class="overlay frozen"><div class="parch ${first ? "shake" : ""}"><div class="seal">${ICON.anchor}</div><p class="kicker">Boulet de canon</p><h2 style="font-size:34px">Vous êtes à l'arrêt le temps d'écoper pendant</h2><div class="big">${Math.floor(s / 60)}:${pad(s % 60)}</div><p class="small">Lisez votre parchemin, parlez, débattez… mais ne quittez pas la zone.</p></div></div>`;
+    ovTimer = setTimeout(overlays, 1000); return;
+  }
+  if (tm && tm.gage && !(S.tab === "perroquet" && S.perroOpen)) {
+    ov.innerHTML = `<div class="overlay"><div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Sort de l'adversaire</p><h2 style="font-size:44px">Cul sec !</h2><p>Finissez le breuvage avant de repartir. Entraide permise.</p><button class="team" ${S.me === "test" ? 'data-t="culsecok"' : 'data-tab="perroquet"'}>Le Perroquet valide</button></div></div>`; return;
+  }
+  ov.innerHTML = "";
+}
+
+/* ===== événements ===== */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.t) {
+    const route = ROUTES[TS.team], lieu = route[TS.idx], key = TS.team + stage(TS.team, lieu, TS.unlocked[TS.team + "-" + lieu]).key, k = b.dataset.t;
+    if (k === "go") TS.idx = +b.dataset.i;
+    if (k === "team") { TS.team = b.dataset.v; TS.idx = 0; }
+    if (k === "next") TS.idx = Math.min(route.length - 1, TS.idx + 1);
+    if (k === "prev") TS.idx = Math.max(0, TS.idx - 1);
+    if (k === "hint") TS.lvl[key] = Math.min(3, (TS.lvl[key] || 0) + 1);
+    if (k === "reset") { delete TS.unlocked[TS.team + "-" + lieu]; Object.keys(TS.lvl).forEach((x) => { if (x.startsWith(TS.team + lieu)) delete TS.lvl[x]; }); }
+    if (k === "boulet") TS.frozenUntil = now() + 10e3;
+    if (k === "culsec") TS.gage = CULSEC_TXT;
+    if (k === "culsecok") TS.gage = null;
+    render(); if (["go", "team", "next", "prev"].includes(k)) scrollTo(0, 0); return;
+  }
+  if (b.dataset.pick) { S.me = b.dataset.pick; ls.set("bp-team", S.me); S.tab = S.me === "test" ? "test" : "pont"; render(); if (S.pendingScan) { const c = S.pendingScan; S.pendingScan = null; scan(c); } return; }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; S.msg = null; render(); scrollTo(0, 0); return; }
+  if (b.dataset.buy) return buyHint(+b.dataset.buy);
+  if (b.dataset.atk) return attack(b.dataset.atk);
+  if (b.dataset.coins) { const tm = T(), d = +b.dataset.coins; await patch(S.me, { coins: Math.max(0, tm.coins + d) }); return log(`${PERRO[S.me]} a ${d > 0 ? "donné" : "retiré"} ${Math.abs(d)} pièce(s) à ${CAPT[S.me]}.`, S.me); }
+  if (b.dataset.m) {
+    const t = b.dataset.m, tm = S.teams[t]; if (!tm) return;
+    if (b.dataset.d === "unfreeze") return patch(t, { frozenUntil: 0, gage: null, pending: [] });
+    const step = Math.max(0, Math.min(14, tm.step + +b.dataset.d)); return patch(t, { step });
+  }
+  const a = b.dataset.act; if (!a) return;
+  const t = S.me, tm = T();
+  if (a === "morse") return playMorse(b.dataset.text);
+  if (a === "gage") { await patch(t, { gage: null }); log(`${CAPT[t]} a fini son cul sec. Cap au large !`, t); return toast("Cul sec validé. En route !"); }
+  if (a === "blind") { const w = b.dataset.w, l = other(w); for (const [tt, n] of [[w, 20], [l, 10]]) { const cur = { ...freshTeam(), ...(S.teams[tt] || {}) }; await patch(tt, { coins: cur.coins + n }); } log(`Blind test : ${CAPT[w]} gagne 20 pièces, ${CAPT[l]} en reçoit 10.`); return toast("Pièces du blind test distribuées."); }
+  if (a === "victoire") { await patch(t, { victoire: true }); log(`${CAPT[t]} a ouvert le coffre ! Le Rhum Sacré est à eux !`, t); S.tab = "pont"; return render(); }
+  if (a === "lock") { S.perroOpen = false; return render(); }
+  if (a === "quit") { S.me = null; S.maitreOpen = false; ls.set("bp-team", ""); return render(); }
+  if (a === "new") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer la remise à zéro"; return; } await S.store.set("teams/rouge", freshTeam()); await S.store.set("teams/bleu", freshTeam()); await S.store.set("game/meta", { attacksOff: false }); await S.store.set("game/butin", {}); log("Le Roi de la Mer a lancé une nouvelle partie !"); return; }
+  if (a === "toggleAtk") { await S.store.set("game/meta", { attacksOff: !S.meta.attacksOff }); return; }
+});
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === "scanForm") { scan($("#scanIn").value); return; }
+  if (f.id === "pwForm") { tryPassword($("#pwIn").value); return; }
+  if (f.id === "tpwForm") { if (norm($("#tpwIn").value) === norm(PORTAIL.pw)) { TS.unlocked[TS.team + "-4"] = true; render(); } else toast("Le sceau résiste. Ce n'est pas le bon code."); return; }
+  if (f.id === "pinForm") {
+    const v = $("#pinIn").value.trim();
+    if (S.me === "maitre") { if (v === CONFIG.pins.maitre) { S.maitreOpen = true; render(); } else toast("Mauvais code."); return; }
+    if (v === CONFIG.pins[S.me]) { S.perroOpen = true; render(); } else toast("Mauvais code. Arrr.");
+    return;
+  }
+  if (f.id === "coinForm") { const n = parseInt($("#coinIn").value, 10); if (!n) return; const tm = T(); await patch(S.me, { coins: Math.max(0, tm.coins + n) }); log(`${PERRO[S.me]} a crédité ${n} pièce(s) à ${CAPT[S.me]}.`, S.me); return; }
+  if (f.id === "morseForm") { playMorse($("#morseIn").value); return; }
+  if (f.id === "gpsForm") {
+    const la = parseFloat($("#gpsLat").value.replace(",", ".")), lo = parseFloat($("#gpsLon").value.replace(",", "."));
+    const out = $("#gpsOut");
+    if (isNaN(la) || isNaN(lo)) { out.textContent = "Coordonnées incomplètes."; return; }
+    out.innerHTML = `<a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Ouvrir le cap ${la}, ${lo} dans la carte</a>`;
+  }
+});
+document.addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (e.target.id === "lvIn") longueVue(f);
+  if (e.target.id === "qrPhoto") qrFromPhoto(f);
+});
+function readHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h || !parseCode(h)) return;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  if (S.me && S.me !== "maitre" && S.loaded) scan(h); else S.pendingScan = h;
+}
+addEventListener("hashchange", readHash);
+setInterval(() => { if (S.me && S.me !== "maitre" && S.tab === "arsenal") render(); }, 30e3);
+
+/* ===== démarrage ===== */
+function start(store) {
+  S.store = store;
+  ["rouge", "bleu"].forEach((t) => store.watch("teams/" + t, (d) => { S.teams[t] = d ? { ...freshTeam(), ...d } : null; S.loaded = true; render(); if (S.pendingScan && S.me && S.me !== "maitre" && S.teams[S.me]) { const c = S.pendingScan; S.pendingScan = null; scan(c); } }));
+  store.watch("game/meta", (d) => { S.meta = d || { attacksOff: false }; render(); });
+  store.watch("game/butin", (d) => { S.butin = d || {}; if (S.me === "maitre") render(); });
+  store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || S.tab === "journal") render(); });
+  render();
+}
+readHash();
+render();
+let started = false;
+const go = (store) => { if (started) return; started = true; start(store); };
+function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
+(async () => {
+  if (window.claude && window.claude.use) {
+    const fallback = setTimeout(() => go(localStore()), 8000);
+    try { const db = await window.claude.use("db"); clearTimeout(fallback); go(db ? dbStore(db) : localStore()); } catch (e) { clearTimeout(fallback); go(localStore()); }
+    return;
+  }
+  if (CONFIG.firebase) {
+    try {
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+      firebase.initializeApp(CONFIG.firebase);
+      return go(dbStore(firebase.firestore()));
+    } catch (e) { /* hors ligne : mode local */ }
+  }
+  go(localStore());
+})();
+}
+</script>
+</body>
+</html>
