@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Rhum du Black Pearl</title>
-<meta name="claude:search" content="Application de chasse au trésor sur le thème pirate pour deux équipes, Rouge et Bleue. Chaque équipe scanne des QR codes, lit des énigmes sur parchemin, suit sa route sur une carte au trésor, achète des indices avec des pièces d'or et lance des attaques contre l'équipage adverse. Décor de mer de nuit avec un galion illustré, outils de décodage : morse, pavillons maritimes, alphabet des pirates et longue-vue.">
+<meta name="claude:search" content="Application de chasse au trésor sur le thème pirate pour deux équipes, Rouge et Bleue. Chaque équipe scanne des QR codes, lit des énigmes sur parchemin, suit sa route sur une carte au trésor, achète des indices avec des pièces d'or et lance des attaques contre l'équipage adverse. Décor de mer de nuit avec un galion illustré, carnet de décodage : roue de César, alphabet des pirates, morse et boussole.">
 <link rel="icon" type="image/png" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -139,7 +139,7 @@ input[type=file]{border:2px dashed var(--parch2);background:#fff8e4;padding:10px
 .flagbtn.r{background:linear-gradient(#d94a3a,#7d1f16)}
 .flagbtn.b{background:linear-gradient(#4084d1,#173d6b)}
 .flagbtn.m{background:linear-gradient(#4a3019,#1c1008);color:var(--gold)}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#3a2413,#1c1008);border-top:3px solid var(--gold2);box-shadow:0 -8px 20px #0008}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#3a2413,#1c1008);border-top:3px solid var(--gold2);box-shadow:0 -8px 20px #0008}
 nav.tabs button{background:none;border:0;border-radius:0;box-shadow:none;min-height:66px;padding:6px 2px;color:#cdb68a;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav.tabs button:active{transform:none}
 nav.tabs svg{width:26px;height:26px}
@@ -192,13 +192,13 @@ const LIEUX = { 1: "Les chiens du jardin", 2: "Le garage", 3: "Le calvaire", 4: 
 /* Une énigme par destination : elle est dans l'enveloppe rouge du lieu d'avant et dans la bleue du lieu d'après */
 const DEST = {
   2: { n: "Le code de César", code: "GDQV OD FDYHUQH GHV FDUURVVHV", t: "Le Roi a fait glisser chaque lettre dans l'alphabet.", h: ["Chaque lettre a avancé du même nombre de crans.", "Reculez de 3 lettres : D devient A."], s: "Le garage (« Dans la caverne des carrosses »)" },
-  3: { n: "L'alphabet des pirates", pig: ["LA CROIX", "DEVANT", "LA MAISON"], t: "Chaque forme est une lettre. La grille est dans le Journal.", h: ["Ouvrez la grille de l'alphabet des pirates dans le Journal.", "Le premier mot est LA."], s: "Le calvaire (« La croix devant la maison »)" },
+  3: { n: "L'alphabet des pirates", pig: ["LA CROIX", "DEVANT", "LA MAISON"], t: "Chaque forme est une lettre. La grille est dans le Carnet.", h: ["Ouvrez la grille de l'alphabet des pirates dans le Carnet.", "Le premier mot est LA."], s: "Le calvaire (« La croix devant la maison »)" },
   4: { n: "Le message sonore", audio: true, t: "Le Roi vous a laissé un message à écouter.", h: ["Réécoutez le message jusqu'au bout.", "C'est une maison de la famille, avec un portail."], s: "Le portail (lieu 4)" },
   5: { n: "Devinette", t: "« Je vois la mer et les éoliennes de chez moi, je tourne en rond sans jamais m'arrêter. »", h: ["Les éoliennes sont au large.", "Il tourne… et les voitures aussi."], s: "Le rond-point" },
   6: { n: "Le message du Roi", morse: "LICHEN", t: "Point court, trait long. Le Code des Sons est affiché près de vous.", h: ["Un point = un son court, un trait = un son long.", "Le mot a 6 lettres et commence par L."], s: "L'hôtel Le Lichen" },
   7: { n: "Devinette", t: "« Là-bas, le surf est roi… »", h: ["Planches, vagues et combinaisons.", "Descendez vers la mer."], s: "La plage de la Govelle" },
   8: { n: "Le road book", road: ["2e sortie du rond-point", "Continuez sur 100 m", "Au parking de l'arche, vous êtes arrivés"], h: ["Suivez les instructions dans l'ordre.", "Cherchez une arche à l'entrée d'un parking."], s: "Le parking de l'arche, 6 chemin de la Govelle" },
-  9: { n: "Les coordonnées", gps: true, t: "Rendez-vous au point indiqué sur votre parchemin. Tapez-le dans la Boussole (Outils).", h: ["La Boussole est dans l'onglet Outils.", "Elle ouvre le point sur la carte du téléphone."], s: "Le point GPS (lieu 9)" },
+  9: { n: "Les coordonnées", gps: true, t: "Rendez-vous au point indiqué sur votre parchemin. Tapez-le dans la Boussole (Carnet).", h: ["La Boussole est dans le Carnet.", "Elle ouvre le point sur la carte du téléphone."], s: "Le point GPS (lieu 9)" },
   10: { n: "Le cap", t: "« Au nord : 20 pas avant la première intersection à gauche. »", h: ["Le nord est en haut de la carte du Royaume.", "Comptez vos pas à voix haute."], s: "Loc × Henderlan" },
   11: { n: "La piste", t: "« Suivez le petit Poucet de Rotterdam… »", h: ["Rotterdam est aux Pays-Bas : quelle est leur couleur ?", "Cherchez des cailloux orange par terre."], s: "Henderlan × Pré Sucré" },
   12: { n: "Devinette", t: "« Bande de crassous (pas crasseux !) : n'hésitez pas à acheter du savon… local si possible. »", h: ["On y vend du savon fait maison.", "Chez Mélie."], s: "La ferme de Mélie" },
@@ -516,11 +516,10 @@ function render() {
   if (S.me === "maitre") { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le trône du Roi"; $("#hSub").textContent = "Maître du jeu · il voit tout, il sait tout"; app.innerHTML = maitreHtml(); $("#ov").innerHTML = ""; drawQrs(); return; }
   if (S.me === "test") {
     $("#hPurse").hidden = true; $("#hTitle").textContent = "Mode test"; $("#hSub").textContent = "Balade libre du Maître du jeu";
-    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
-    if (!["test", "journal", "outils"].includes(S.tab)) S.tab = "test";
-    tabs.innerHTML = [["test", "Énigmes", ICON.map], ["journal", "Journal", ICON.journal], ["outils", "Outils", ICON.outils]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
-    const keepT = S.tab === "outils" && app.dataset.tab === "outils" && $("#lvCanvas");
-    if (!keepT) { app.innerHTML = ({ test: testHtml, journal: journalHtml, outils: outilsHtml })[S.tab](); app.dataset.tab = S.tab; }
+    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
+    if (!["test", "carnet"].includes(S.tab)) S.tab = "test";
+    tabs.innerHTML = [["test", "Énigmes", ICON.map], ["carnet", "Carnet", ICON.journal]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
+    app.innerHTML = ({ test: testHtml, carnet: carnetHtml })[S.tab](); app.dataset.tab = S.tab;
     overlays(); return;
   }
   tabs.style.gridTemplateColumns = "";
@@ -529,12 +528,12 @@ function render() {
   $("#hSub").textContent = CAPT[S.me] + " · Perroquet " + PERRO[S.me];
   $("#hPurse").hidden = !tm; $("#hCoins").textContent = tm ? tm.coins : 0;
   tabs.hidden = false;
-  const TABS = [["pont", "Pont"], ["indices", "Indices"], ["arsenal", "Arsenal"], ["journal", "Journal"], ["outils", "Outils"], ["perroquet", "Perroquet"]];
-  tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k]}${n}</button>`).join("");
+  const TABS = [["pont", "Pont"], ["indices", "Indices"], ["arsenal", "Arsenal"], ["carnet", "Carnet"], ["perroquet", "Perroquet"]];
+  if (S.tab === "journal" || S.tab === "outils") S.tab = "carnet";
+  tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k === "carnet" ? "journal" : k]}${n}</button>`).join("");
   if (!tm) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
-  const views = { pont: pontHtml, indices: indicesHtml, arsenal: arsenalHtml, journal: journalHtml, outils: outilsHtml, perroquet: perroquetHtml };
-  const keep = S.tab === "outils" && app.dataset.tab === "outils" && $("#lvCanvas");
-  if (!keep) { app.innerHTML = views[S.tab](); app.dataset.tab = S.tab; }
+  const views = { pont: pontHtml, indices: indicesHtml, arsenal: arsenalHtml, carnet: carnetHtml, perroquet: perroquetHtml };
+  app.innerHTML = views[S.tab](); app.dataset.tab = S.tab;
   overlays();
 }
 function msgHtml() { return ""; }
@@ -588,7 +587,7 @@ function testHtml() {
   <div class="parch"><h3>Tester</h3><div class="row"><button data-t="hint" ${lvl >= 3 ? "disabled" : ""}>Voir l'indice ${Math.min(lvl + 1, 3)}</button><button class="dark" data-t="reset">Remettre à zéro ce lieu</button></div>
     <div class="row" style="margin-top:10px"><button class="dark" data-t="prev" ${TS.idx === 0 ? "disabled" : ""}>Lieu précédent</button><button class="team" data-t="next" ${TS.idx >= route.length - 1 ? "disabled" : ""}>Lieu suivant</button></div>
     <h3 style="margin-top:18px">Les sorts</h3><div class="row"><button class="dark" data-t="boulet">Simuler un Boulet (10 s)</button><button class="dark" data-t="culsec">Simuler un Cul sec</button></div>
-    <p class="small muted" style="margin-top:12px">Les outils (Longue-vue, Morse, Boussole) et le Journal sont dans les onglets du bas.</p></div>
+    <p class="small muted" style="margin-top:12px">Le Carnet (Roue de César, alphabet des pirates, morse, Boussole) est dans l'onglet du bas.</p></div>
   <p><button class="dark" data-act="quit">Quitter le mode test</button></p>`;
 }
 
@@ -615,6 +614,16 @@ function cesarRows() {
   const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const half = (from) => `<div style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));text-align:center;font-weight:800;margin:6px 0">${[...AZ.slice(from, from + 13)].map((c) => `<div style="border:1px solid #6e523055;padding:3px 0;background:#fff8e4"><div style="color:#2a190a">${c}</div><div style="color:var(--team);border-top:1px dashed #6e523066">${cesarDec(c, CESAR)}</div></div>`).join("")}</div>`;
   return `<p class="small" style="margin:6px 0"><b>Décalage : ${CESAR}</b> · en haut la lettre du message, en dessous la vraie lettre</p>${half(0)}${half(13)}`;
+}
+function carnetHtml() {
+  return `<div class="parch"><p class="kicker">Carnet du Roi</p><h2>La Roue de César</h2><p class="small muted">Chaque lettre du message a glissé du même nombre de crans dans l'alphabet. Changez le décalage jusqu'à ce que le message veuille dire quelque chose.</p>
+    <div class="row"><button class="dark" data-act="cesar" data-d="-1" aria-label="Décalage moins un">−</button><button class="dark" data-act="cesar" data-d="1" aria-label="Décalage plus un">+</button></div>
+    <div id="cesarRows">${cesarRows()}</div></div>
+  <div class="parch"><h2>Alphabet des pirates</h2>${pigpenSvg()}</div>
+  <div class="parch"><h2>Table du morse</h2><p class="morse">${Object.entries(MORSE).filter(([k]) => isNaN(k)).map(([k, v]) => `<b>${k}</b> ${v}`).join("<br>")}</p></div>
+  <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées du parchemin, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Latitude, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Longitude, ex. -2.48" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>
+  <div class="parch"><p class="kicker">Le coffre du Roi</p><h2>Le code du cadenas</h2><p>Il ne se gagne pas en route : il se cache dans la salle secrète du Roi.</p></div>
+  <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
 }
 function outilsHtml() {
   return `<div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Roue de César</h2><p class="small muted">Chaque lettre du message a glissé du même nombre de crans dans l'alphabet. Changez le décalage jusqu'à ce que le message veuille dire quelque chose.</p>
@@ -757,7 +766,7 @@ function start(store) {
   ["rouge", "bleu"].forEach((t) => store.watch("teams/" + t, (d) => { S.teams[t] = d ? { ...freshTeam(), ...d } : null; S.loaded = true; render(); if (S.pendingScan && S.me && S.me !== "maitre" && S.teams[S.me]) { const c = S.pendingScan; S.pendingScan = null; scan(c); } }));
   store.watch("game/meta", (d) => { S.meta = d || { attacksOff: false }; render(); });
   store.watch("game/butin", (d) => { S.butin = d || {}; if (S.me === "maitre") render(); });
-  store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || S.tab === "journal") render(); });
+  store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || S.tab === "carnet") render(); });
   render();
 }
 readHash();
