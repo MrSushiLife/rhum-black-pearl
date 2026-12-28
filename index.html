@@ -167,7 +167,7 @@ nav.tabs button[aria-current=true]{color:var(--gold);background:radial-gradient(
 const CONFIG = {
   base: "https://mrsushilife.github.io/rhum-black-pearl/", // lien de l'appli, pour les QR codes
   pins: { rouge: "1111", bleu: "2222", maitre: "0000" }, // codes secrets des Perroquets et du Maître
-  audio4: "audio/lieu4.mp3", // le message sonore qui mène au portail (lieu 4)
+  audio4: "", // message sonore du lieu 4 : vide = le Perroquet le fait écouter depuis son téléphone ; ou un lien vers un fichier ou une vidéo
   gps9: "", // ex. "N 47.2721 · O 2.4812" : affiché sur le parchemin qui mène au lieu 9
   firebase: null // pour relier les téléphones hors de Claude : coller ici la config Firebase { apiKey, authDomain, projectId, ... }
 };
@@ -193,7 +193,7 @@ const LIEUX = { 1: "Les chiens du jardin", 2: "Le garage", 3: "Le calvaire", 4: 
 const DEST = {
   2: { n: "Le code de César", code: "GDQV OD FDYHUQH GHV FDUURVVHV", t: "Le Roi a fait glisser chaque lettre dans l'alphabet.", h: ["Chaque lettre a avancé du même nombre de crans.", "Reculez de 3 lettres : D devient A."], s: "Le garage (« Dans la caverne des carrosses »)" },
   3: { n: "L'alphabet des pirates", pig: ["LA CROIX", "DEVANT", "LA MAISON"], t: "Chaque forme est une lettre. La grille est dans le Carnet.", h: ["Ouvrez la grille de l'alphabet des pirates dans le Carnet.", "Le premier mot est LA."], s: "Le calvaire (« La croix devant la maison »)" },
-  4: { n: "Le message sonore", audio: true, t: "Le Roi vous a laissé un message à écouter.", h: ["Réécoutez le message jusqu'au bout.", "C'est une maison de la famille, avec un portail."], s: "Le portail (lieu 4)" },
+  4: { n: "Le message sonore", audio: true, t: "Le Roi vous a laissé un message à écouter.", h: ["Écoutez bien : à quel sport vous fait penser cette musique ?", "C'est une maison de la famille, avec un portail."], s: "Le portail (lieu 4)" },
   5: { n: "Devinette", t: "« Je vois la mer et les éoliennes de chez moi, je tourne en rond sans jamais m'arrêter. »", h: ["Les éoliennes sont au large.", "Il tourne… et les voitures aussi."], s: "Le rond-point" },
   6: { n: "Le message du Roi", morse: "LICHEN", t: "Son court = point, son long = trait. La table du morse est dans le Carnet.", h: ["Un son court = un point, un son long = un trait. Notez-les au fur et à mesure.", "Le mot a 6 lettres et commence par L."], s: "L'hôtel Le Lichen" },
   7: { n: "Devinette", t: "« Là-bas, le surf est roi… »", h: ["Planches, vagues et combinaisons.", "Descendez vers la mer."], s: "La plage de la Govelle" },
@@ -241,7 +241,7 @@ function stageHtml(team, lieu, unlocked, lvl, mode) {
   if (st.code) body += `<div class="enigme" style="letter-spacing:.08em">${esc(st.code)}</div>`;
   if (st.pig) body += `<div style="background:#fff8e4aa;border-radius:8px;padding:10px 12px;margin:12px 0">${st.pig.map((w) => `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0">${[...w].map((c) => pigJs(c)).join("")}</div>`).join("")}</div>`;
   if (st.morse) body += `<div class="enigme">Le Roi vous a laissé un message sonore. Écoutez-le !</div><div class="row"><button class="team" data-act="morse" data-text="${st.morse}">Écouter le message du Roi</button><span id="flash" style="width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>`;
-  if (st.audio) body += CONFIG.audio4 ? `<audio controls preload="metadata" src="${esc(CONFIG.audio4)}" style="width:100%;margin:10px 0" data-missing="1""></audio>` : `<div class="hint">Le message sonore n'est pas encore chargé dans l'appli.</div>`;
+  if (st.audio) body += !CONFIG.audio4 ? `<div class="enigme">Le Roi vous a laissé un message sonore.</div><div class="hint"><b>${esc(PERRO[team] || "Votre Perroquet")}</b> l'a sur son téléphone : demandez-lui de vous le faire écouter.</div>` : /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(CONFIG.audio4) ? `<audio controls preload="metadata" src="${esc(CONFIG.audio4)}" style="width:100%;margin:10px 0" data-missing="1"></audio>` : `<p><a class="team" href="${esc(CONFIG.audio4)}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 16px;border-radius:12px;background:var(--team);color:#fff;font-weight:800;text-decoration:none">Écouter le message du Roi</a></p>`;
   if (st.road) body += `<ol class="enigme" style="padding-left:34px">${st.road.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>`;
   if (st.gps && CONFIG.gps9) body += `<div class="enigme">${esc(CONFIG.gps9)}</div>`;
   if (st.t && !st.code && !st.pig && !st.morse && !st.audio && !st.gps) body += `<div class="enigme">${esc(st.t)}</div>`;
