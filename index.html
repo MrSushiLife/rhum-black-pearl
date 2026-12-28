@@ -603,8 +603,19 @@ function journalHtml() {
   <div class="parch"><h2>Livre des pavillons</h2><div class="flags">${Object.keys(FLAG).map((l) => `<figure>${flagSvg(l)}<figcaption>${l}</figcaption></figure>`).join("")}</div></div>
   <div class="parch"><h2>Nouvelles des mers</h2><ul class="log">${S.events.slice(0, 15).map((e) => `<li><time>${timeTxt(e.t)}</time>${esc(e.msg)}</li>`).join("") || "<li>Mer calme, rien à signaler.</li>"}</ul></div>`;
 }
+let CESAR = 0;
+const cesarDec = (txt, k) => String(txt || "").toUpperCase().replace(/[A-Z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 65 - k + 26) % 26 + 65));
+function cesarRows() {
+  const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const half = (from) => `<div style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));text-align:center;font-weight:800;margin:6px 0">${[...AZ.slice(from, from + 13)].map((c) => `<div style="border:1px solid #6e523055;padding:3px 0;background:#fff8e4"><div style="color:#2a190a">${c}</div><div style="color:var(--team);border-top:1px dashed #6e523066">${cesarDec(c, CESAR)}</div></div>`).join("")}</div>`;
+  return `<p class="small" style="margin:6px 0"><b>Décalage : ${CESAR}</b> · en haut la lettre du message, en dessous la vraie lettre</p>${half(0)}${half(13)}`;
+}
 function outilsHtml() {
-  return `<div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Longue-vue</h2><p class="small muted">Photographiez un parchemin : le filtre rouge efface les gribouillis rouges et révèle le message caché.</p>
+  return `<div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Roue de César</h2><p class="small muted">Chaque lettre du message a glissé du même nombre de crans dans l'alphabet. Changez le décalage jusqu'à ce que le message veuille dire quelque chose.</p>
+    <div class="row"><button class="dark" data-act="cesar" data-d="-1" aria-label="Décalage moins un">−</button><button class="dark" data-act="cesar" data-d="1" aria-label="Décalage plus un">+</button></div>
+    <div id="cesarRows">${cesarRows()}</div>
+    </div>
+  <div class="parch"><p class="kicker">Instrument du Roi</p><h2>La Longue-vue</h2><p class="small muted">Photographiez un parchemin : le filtre rouge efface les gribouillis rouges et révèle le message caché.</p>
     <input type="file" accept="image/*" capture="environment" id="lvIn" aria-label="Photo pour la Longue-vue"><canvas id="lvCanvas" width="0" height="0"></canvas></div>
   <div class="parch"><h2>Le Morse</h2><form id="morseForm" class="row"><input id="morseIn" placeholder="Texte à jouer" aria-label="Texte en morse" style="flex:1 1 180px"><button class="team">Jouer</button></form><span id="flash" style="margin-top:12px;width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>
   <div class="parch"><h2>La Boussole</h2><p class="small muted">Tapez les coordonnées décodées, puis ouvrez la carte.</p><form id="gpsForm" class="row"><input id="gpsLat" inputmode="decimal" placeholder="Latitude, ex. 47.27" aria-label="Latitude" style="flex:1 1 140px"><input id="gpsLon" inputmode="decimal" placeholder="Longitude, ex. -2.48" aria-label="Longitude" style="flex:1 1 140px"><button class="team">Tracer le cap</button></form><p id="gpsOut"></p></div>`;
@@ -688,6 +699,7 @@ document.addEventListener("click", async (e) => {
     const step = Math.max(0, Math.min(14, tm.step + +b.dataset.d)); return patch(t, { step });
   }
   const a = b.dataset.act; if (!a) return;
+  if (a === "cesar") { CESAR = (CESAR + +b.dataset.d + 26) % 26; $("#cesarRows").innerHTML = cesarRows(); return; }
   const t = S.me, tm = T();
   if (a === "morse") return playMorse(b.dataset.text);
   if (a === "gage") { await patch(t, { gage: null }); log(`${CAPT[t]} a fini son cul sec. Cap au large !`, t); return toast("Cul sec validé. En route !"); }
