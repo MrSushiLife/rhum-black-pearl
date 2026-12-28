@@ -241,7 +241,7 @@ function stageHtml(team, lieu, unlocked, lvl, mode) {
   if (st.code) body += `<div class="enigme" style="letter-spacing:.08em">${esc(st.code)}</div>`;
   if (st.pig) body += `<div style="background:#fff8e4aa;border-radius:8px;padding:10px 12px;margin:12px 0">${st.pig.map((w) => `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0">${[...w].map((c) => pigJs(c)).join("")}</div>`).join("")}</div>`;
   if (st.morse) body += `<div class="enigme">Le Roi vous a laissé un message sonore. Écoutez-le !</div><div class="row"><button class="team" data-act="morse" data-text="${st.morse}">Écouter le message du Roi</button><span id="flash" style="width:46px;height:46px;border-radius:50%;background:#2a1c0c;display:inline-block;border:3px solid var(--gold2)"></span></div>`;
-  if (st.audio) body += CONFIG.audio4 ? `<audio controls preload="none" src="${esc(CONFIG.audio4)}" style="width:100%;margin:10px 0"></audio>` : `<div class="hint">Le message sonore n'est pas encore chargé dans l'appli.</div>`;
+  if (st.audio) body += CONFIG.audio4 ? `<audio controls preload="metadata" src="${esc(CONFIG.audio4)}" style="width:100%;margin:10px 0" data-missing="1""></audio>` : `<div class="hint">Le message sonore n'est pas encore chargé dans l'appli.</div>`;
   if (st.road) body += `<ol class="enigme" style="padding-left:34px">${st.road.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>`;
   if (st.gps && CONFIG.gps9) body += `<div class="enigme">${esc(CONFIG.gps9)}</div>`;
   if (st.t && !st.code && !st.pig && !st.morse && !st.audio && !st.gps) body += `<div class="enigme">${esc(st.t)}</div>`;
@@ -397,23 +397,26 @@ async function attack(id) {
 /* ===== morse ===== */
 const MORSE = { A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----." };
 let actx;
+let morseAudio;
 function playMorse(text) {
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return toast("Le son est bloqué sur cet appareil."); }
-  const u = 0.25; let t = actx.currentTime + 0.1;
-  const flash = $("#flash");
+  /* le morse est fabriqué en fichier son (WAV) et joué comme une musique : il passe même en mode silencieux sur iPhone */
+  const u = 0.25, rate = 22050, segs = []; let t = 0.15;
   [...text.toUpperCase()].forEach((ch) => {
     if (ch === " ") { t += u * 4; return; }
-    (MORSE[ch] || "").split("").forEach((s) => {
-      const d = s === "." ? u : u * 3;
-      const osc = actx.createOscillator(), g = actx.createGain();
-      osc.frequency.value = 640; osc.connect(g); g.connect(actx.destination);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.4, t + 0.01); g.gain.setValueAtTime(0.4, t + d - 0.01); g.gain.linearRampToValueAtTime(0, t + d);
-      osc.start(t); osc.stop(t + d);
-      if (flash) { const on = (t - actx.currentTime) * 1000, len = d * 1000; setTimeout(() => flash.style.background = "#fff", on); setTimeout(() => flash.style.background = "#2a1c0c", on + len); }
-      t += d + u;
-    });
+    (MORSE[ch] || "").split("").forEach((m) => { const d = m === "." ? u : u * 3; segs.push([t, d]); t += d + u; });
     t += u * 2;
   });
+  const n = Math.ceil((t + 0.2) * rate), pcm = new Int16Array(n);
+  segs.forEach(([st, d]) => { const a = Math.floor(st * rate), len = Math.floor(d * rate), r = Math.floor(0.008 * rate); for (let k = 0; k < len; k++) { const env = Math.min(1, k / r, (len - k) / r); pcm[a + k] = Math.round(Math.sin(2 * Math.PI * 640 * k / rate) * 0.45 * env * 32767); } });
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, str) => [...str].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  try { if (morseAudio) { morseAudio.pause(); URL.revokeObjectURL(morseAudio.src); } } catch (e) {}
+  morseAudio = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+  const flash = $("#flash");
+  morseAudio.play().then(() => {
+    if (flash) segs.forEach(([st, d]) => { setTimeout(() => flash.style.background = "#fff", st * 1000); setTimeout(() => flash.style.background = "#2a1c0c", (st + d) * 1000); });
+  }).catch(() => toast("Le son est bloqué : montez le volume et réessayez."));
 }
 
 /* ===== pavillons et alphabet des pirates ===== */
@@ -746,6 +749,7 @@ document.addEventListener("submit", async (e) => {
     out.innerHTML = `<a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Ouvrir le cap ${la}, ${lo} dans la carte</a>`;
   }
 });
+document.addEventListener("error", (e) => { const el = e.target; if (el && el.tagName === "AUDIO" && el.dataset.missing) { const d = document.createElement("div"); d.className = "hint"; d.textContent = "Le message sonore n'est pas encore chargé dans l'appli : le Maître du jeu doit déposer le fichier audio/lieu4.mp3."; el.replaceWith(d); } }, true);
 document.addEventListener("change", (e) => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   if (e.target.id === "lvIn") longueVue(f);
