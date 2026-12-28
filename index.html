@@ -553,11 +553,12 @@ function render() {
     const tp = T();
     $("#hTitle").textContent = "Perroquet " + PERRO[S.me]; $("#hSub").textContent = "Équipage " + (S.me === "rouge" ? "Rouge" : "Bleu") + " · ne montrez pas cet écran";
     $("#hPurse").hidden = !tp; $("#hCoins").textContent = tp ? tp.coins : 0;
-    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
-    if (!["equipage", "course", "carnet"].includes(S.tab)) S.tab = "equipage";
-    tabs.innerHTML = [["equipage", "Équipage", ICON.perroquet], ["course", "Course", ICON.course], ["carnet", "Carnet", ICON.journal]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
-    if (!tp) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
-    app.innerHTML = ({ equipage: perroHtml, course: courseHtml, carnet: carnetHtml })[S.tab](); app.dataset.tab = S.tab; $("#ov").innerHTML = ""; return;
+    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(4,minmax(0,1fr))";
+    if (!["equipage", "course", "carnet", "trone"].includes(S.tab)) S.tab = "equipage";
+    tabs.innerHTML = [["equipage", "Équipage", ICON.perroquet], ["course", "Course", ICON.course], ["carnet", "Carnet", ICON.journal], ["trone", "Trône", ICON.flag]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
+    if (!tp && S.tab !== "trone") { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "La partie n'est pas lancée : onglet Trône → Nouvelle partie (ou depuis le Maître du jeu)." : "Connexion au journal de bord…"}</p></div>`; return; }
+    S.maitreOpen = true;
+    app.innerHTML = ({ equipage: perroHtml, course: courseHtml, carnet: carnetHtml, trone: maitreHtml })[S.tab](); app.dataset.tab = S.tab; $("#ov").innerHTML = ""; if (S.tab === "trone") drawQrs(); return;
   }
   tabs.style.gridTemplateColumns = S.testMode ? "repeat(5,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))";
   const tm = T();
@@ -704,7 +705,8 @@ function maitreHtml() {
   const pill = Object.keys(S.butin || {}).length;
   const warn = S.store && !S.store.shared ? `<div class="parch" style="border:4px solid #b3261e"><p class="kicker" style="color:#b3261e">Attention</p><h3>Les téléphones ne sont pas reliés</h3><p class="small">Cette partie n'existe que sur ce téléphone : les Perroquets, les sorts, les butins et la course ne marcheront pas entre les téléphones. Il faut coller la configuration Firebase dans le fichier config.js de l'appli.</p></div>` : "";
   const bl = S.meta.blind;
-  return warn + `<div class="parch"><p class="kicker">Les Perroquets</p><h2>Ce téléphone devient…</h2><p class="small muted">Chaque Perroquet a son propre téléphone. Il peut aussi scanner son QR spécial.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="beperro" data-v="rouge">Perroquet Rouge</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="beperro" data-v="bleu">Perroquet Bleu</button></div></div>` + raceHtml() + `<div class="parch"><p class="kicker">Jeu 0</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10. À donner une fois les équipages formés, après le scan des chiens.</p>${bl ? `<div class="hint">Bonus donné : ${bl === "rouge" ? "les Rouges" : "les Bleus"} ont gagné le blind test.</div>` : `<div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div>`}</div>
+  const pc = S.role === "perroquet" ? "" : `<div class="parch"><p class="kicker">Les Perroquets</p><h2>Ce téléphone devient…</h2><p class="small muted">Chaque Perroquet a son propre téléphone. Il peut aussi scanner son QR spécial.</p><div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="beperro" data-v="rouge">Perroquet Rouge</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="beperro" data-v="bleu">Perroquet Bleu</button></div></div>`;
+  return warn + (S.role === "perroquet" ? `<div class="parch"><p class="kicker">Le trône du Roi</p><h2>Commandes du Maître du jeu</h2><p class="small muted">Elles valent pour les deux équipages. L'autre Perroquet a les mêmes : mettez-vous d'accord avant d'appuyer.</p></div>` : "") + pc + raceHtml() + `<div class="parch"><p class="kicker">Jeu 0</p><h2>Résultat du blind test</h2><p class="small muted">Le gagnant reçoit 20 pièces, le perdant 10. À donner une fois les équipages formés, après le scan des chiens.</p>${bl ? `<div class="hint">Bonus donné : ${bl === "rouge" ? "les Rouges" : "les Bleus"} ont gagné le blind test.</div>` : `<div class="row"><button class="team" style="background:linear-gradient(#d94a3a,#7d1f16)" data-act="blind" data-w="rouge">Rouge gagne</button><button class="team" style="background:linear-gradient(#4084d1,#173d6b)" data-act="blind" data-w="bleu">Bleu gagne</button></div>`}</div>
   <div class="parch"><p class="kicker">Commandes royales</p><h2>La partie</h2><div class="row"><button class="team" data-act="new">Nouvelle partie</button><button data-act="toggleAtk">${S.meta.attacksOff ? "Autoriser les sorts" : "Interdire les sorts"}</button></div><p class="small muted">Nouvelle partie remet tout à zéro sur les deux téléphones, butin compris. Butin pillé : ${pill} sur 4.</p></div>
   ${tCard("rouge")}${tCard("bleu")}
   <div class="parch"><h2>QR codes à imprimer</h2><p class="small muted">Chaque QR ouvre l'appli sur le bon parchemin. Écrivez le code sous chaque QR, pour le cas où le scan ne marche pas.</p><div class="qr" id="qrList"></div></div>
@@ -843,8 +845,8 @@ function start(store) {
     if (S.loaded && S.pendingScan && S.me !== "maitre") { const c = S.pendingScan; S.pendingScan = null; scan(c); }
   }));
   store.watch("game/meta", (d) => { S.meta = d || { attacksOff: false }; render(); });
-  store.watch("game/butin", (d) => { S.butin = d || {}; if (S.me === "maitre") render(); });
-  store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || S.tab === "carnet" || S.tab === "course") render(); });
+  store.watch("game/butin", (d) => { S.butin = d || {}; if (S.me === "maitre" || S.tab === "trone") render(); });
+  store.watchEvents((ev) => { S.events = ev || []; if (S.me === "maitre" || ["carnet", "course", "trone"].includes(S.tab)) render(); });
   render();
 }
 readHash();
