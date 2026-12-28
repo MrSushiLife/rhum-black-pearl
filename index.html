@@ -290,8 +290,7 @@ const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return
 const freshTeam = () => ({ coins: 0, step: 0, hints: {}, unlocked: {}, digits: {}, pending: [], frozenUntil: 0, gage: null, lastAttack: 0, riposte: false, riposteUsed: false, culsecUsed: false, victoire: false });
 
 /* ===== stockage : partagé (db) ou local ===== */
-function localStore() {
-  const KEY = "bp-local-v2";
+function localStore(KEY = "bp-local-v2") {
   let data = {};
   try { data = JSON.parse(ls.get(KEY) || "{}"); } catch (e) {}
   const subs = {}; let evSubs = [];
@@ -318,7 +317,8 @@ function dbStore(db) {
 }
 
 /* ===== état ===== */
-const S = { me: ls.get("bp-team"), tab: "pont", teams: { rouge: null, bleu: null }, meta: { attacksOff: false }, butin: {}, events: [], perroOpen: false, maitreOpen: false, loaded: false, pendingScan: null, msg: null, store: null };
+const TESTING = ls.get("bp-team") === "test";
+const S = { testMode: TESTING, me: TESTING ? (ls.get("bp-test-team") || "rouge") : ls.get("bp-team"), tab: "pont", teams: { rouge: null, bleu: null }, meta: { attacksOff: false }, butin: {}, events: [], perroOpen: false, maitreOpen: false, loaded: false, pendingScan: null, msg: null, store: null };
 
 function T() { return S.teams[S.me]; }
 async function patch(team, o) { const cur = { ...freshTeam(), ...(S.teams[team] || {}) }; const next = { ...cur, ...o }; S.teams[team] = next; await S.store.set("teams/" + team, next); render(); }
@@ -538,31 +538,23 @@ const coinBtn = (attrs, n, dis) => `<button class="pricebtn" ${attrs} ${dis ? "d
 function render() {
   document.body.className = S.me === "bleu" ? "bleu" : "";
   const app = $("#app"), tabs = $("#tabs");
-  $("#modeBanner").hidden = !S.store || S.store.shared;
-  $("#modeBanner").textContent = "Mode essai : partie enregistrée sur ce téléphone seulement.";
+  $("#modeBanner").hidden = !S.testMode && (!S.store || S.store.shared);
+  $("#modeBanner").textContent = S.testMode ? "Mode test : partie d'essai sur ce téléphone, la vraie partie n'est pas touchée." : "Mode essai : partie enregistrée sur ce téléphone seulement.";
   $("#toastSlot").innerHTML = S.msg ? `<div class="toast" role="status">${esc(S.msg)}</div>` : "";
   if (!S.me) { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le Rhum du Black Pearl"; $("#hSub").textContent = "Qui ose réclamer le navire ?"; app.innerHTML = pickHtml(); $("#ov").innerHTML = ""; return; }
   if (S.me === "maitre") { $("#hPurse").hidden = true; tabs.hidden = true; $("#hTitle").textContent = "Le trône du Roi"; $("#hSub").textContent = "Maître du jeu · il voit tout, il sait tout"; app.innerHTML = maitreHtml(); $("#ov").innerHTML = ""; drawQrs(); return; }
-  if (S.me === "test") {
-    $("#hPurse").hidden = true; $("#hTitle").textContent = "Mode test"; $("#hSub").textContent = "Balade libre du Maître du jeu";
-    tabs.hidden = false; tabs.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
-    if (!["test", "carnet"].includes(S.tab)) S.tab = "test";
-    tabs.innerHTML = [["test", "Énigmes", ICON.map], ["carnet", "Carnet", ICON.journal]].map(([k, n, ic]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ic}${n}</button>`).join("");
-    app.innerHTML = ({ test: testHtml, carnet: carnetHtml })[S.tab](); app.dataset.tab = S.tab;
-    overlays(); return;
-  }
-  tabs.style.gridTemplateColumns = "";
+  tabs.style.gridTemplateColumns = S.testMode ? "repeat(6,minmax(0,1fr))" : "";
   const tm = T();
-  $("#hTitle").textContent = S.me === "rouge" ? "Équipage Rouge" : "Équipage Bleu";
+  $("#hTitle").textContent = (S.testMode ? "Essai · " : "") + (S.me === "rouge" ? "Équipage Rouge" : "Équipage Bleu");
   $("#hSub").textContent = CAPT[S.me] + " · Perroquet " + PERRO[S.me];
   $("#hPurse").hidden = !tm; $("#hCoins").textContent = tm ? tm.coins : 0;
   tabs.hidden = false;
-  const TABS = [["pont", "Pont"], ["indices", "Indices"], ["course", "Course"], ["carnet", "Carnet"], ["perroquet", "Perroquet"]];
+  const TABS = [...(S.testMode ? [["balade", "Balade"]] : []), ["pont", "Pont"], ["indices", "Indices"], ["course", "Course"], ["carnet", "Carnet"], ["perroquet", "Perroquet"]];
   if (S.tab === "journal" || S.tab === "outils") S.tab = "carnet";
   if (S.tab === "arsenal") S.tab = "course";
-  tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k === "carnet" ? "journal" : k]}${n}</button>`).join("");
+  tabs.innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${ICON[k === "carnet" ? "journal" : k === "balade" ? "map" : k]}${n}</button>`).join("");
   if (!tm) { app.innerHTML = `<div class="parch"><h2>Le navire est encore à quai</h2><p>${S.loaded ? "Le Maître du jeu doit lancer la partie depuis son trône." : "Connexion au journal de bord…"}</p></div>`; return; }
-  const views = { pont: pontHtml, indices: indicesHtml, course: courseHtml, carnet: carnetHtml, perroquet: perroquetHtml };
+  const views = { pont: pontHtml, indices: indicesHtml, balade: testHtml, course: courseHtml, carnet: carnetHtml, perroquet: perroquetHtml };
   app.innerHTML = views[S.tab](); app.dataset.tab = S.tab;
   overlays();
 }
@@ -579,7 +571,7 @@ function pickHtml() {
     <button class="flagbtn r" data-pick="rouge">${ICON.flag.replace('width="22" height="22"', 'width="48" height="48"')}Équipage Rouge<small>Capitaine Barbe-Rousse</small></button>
     <button class="flagbtn b" data-pick="bleu">${ICON.flag.replace('width="22" height="22"', 'width="48" height="48"')}Équipage Bleu<small>Capitaine Moule-Bleue</small></button>
     <button class="flagbtn m" data-pick="maitre">${ICON.lock.replace('width="22" height="22"', 'width="40" height="40"')}Maître du jeu<small>Le Roi de la Mer</small></button>
-    <button class="flagbtn m" data-pick="test" style="background:linear-gradient(#2f5f4f,#12302a);color:#f1dfb4">${ICON.map.replace('width="22" height="22"', 'width="40" height="40"')}Mode test<small>Balade libre dans toutes les énigmes</small></button>
+    <button class="flagbtn m" data-pick="test" style="background:linear-gradient(#2f5f4f,#12302a);color:#f1dfb4">${ICON.map.replace('width="22" height="22"', 'width="40" height="40"')}Mode test<small>Partie d'essai avec tous les onglets</small></button>
   </div>`;
 }
 function pontHtml() {
@@ -607,17 +599,20 @@ function indicesHtml() {
 /* ===== Mode test : balade libre ===== */
 const TS = { team: "rouge", idx: 0, unlocked: {}, lvl: {} };
 function testHtml() {
+  TS.team = S.me;
   const route = ROUTES[TS.team], lieu = route[TS.idx], st = stage(TS.team, lieu, TS.unlocked[TS.team + "-" + lieu]);
   const lvl = TS.lvl[TS.team + st.key] || 0;
   const dots = route.map((n, i) => `<button class="${i === TS.idx ? "team" : "dark"}" data-t="go" data-i="${i}" style="min-width:44px;padding:6px 8px">${n}</button>`).join("");
-  return `<div class="parch"><p class="kicker">Mode test · rien n'est enregistré</p><h2>Balade du Maître du jeu</h2><p class="small muted">Choisissez une équipe et un lieu : vous voyez exactement ce que l'équipe y lit, sans scanner ni payer.</p>
+  return `<div class="parch"><p class="kicker">Mode test · rien n'est enregistré</p><h2>Balade du Maître du jeu</h2><p class="small muted">Sautez à n'importe quel lieu pour voir ce que l'équipe y lit, sans scanner ni payer. Les autres onglets fonctionnent comme en vrai, sur une partie d'essai.</p>
     <div class="row"><button class="${TS.team === "rouge" ? "team" : "dark"}" data-t="team" data-v="rouge" style="${TS.team === "rouge" ? "background:linear-gradient(#d94a3a,#7d1f16)" : ""}">Route Rouge</button><button class="${TS.team === "bleu" ? "team" : "dark"}" data-t="team" data-v="bleu" style="${TS.team === "bleu" ? "background:linear-gradient(#4084d1,#173d6b)" : ""}">Route Bleue</button></div>
     <p class="small" style="margin:12px 0 6px">Ordre des lieux :</p><div class="row" style="gap:6px">${dots}</div></div>
   ${stageHtml(TS.team, lieu, TS.unlocked[TS.team + "-" + lieu], lvl, "test")}
   <div class="parch"><h3>Tester</h3><div class="row"><button data-t="hint" ${lvl >= 3 ? "disabled" : ""}>Voir l'indice ${Math.min(lvl + 1, 3)}</button><button class="dark" data-t="reset">Remettre à zéro ce lieu</button></div>
     <div class="row" style="margin-top:10px"><button class="dark" data-t="prev" ${TS.idx === 0 ? "disabled" : ""}>Lieu précédent</button><button class="team" data-t="next" ${TS.idx >= route.length - 1 ? "disabled" : ""}>Lieu suivant</button></div>
     <h3 style="margin-top:18px">Les sorts</h3><div class="row"><button class="dark" data-t="boulet">Simuler un Boulet (10 s)</button><button class="dark" data-t="culsec">Simuler un Cul sec</button></div>
-    <p class="small muted" style="margin-top:12px">Le Carnet (Roue de César, alphabet des pirates, morse, Boussole) est dans l'onglet du bas.</p></div>
+    <h3 style="margin-top:18px">La partie d'essai</h3><div class="row"><button data-t="coins">+20 pièces</button><button class="dark" data-t="sandbox">Remettre la partie d'essai à zéro</button></div>
+    <p class="small muted" style="margin-top:8px">Changez d'équipe pour voir les sorts arriver chez l'adversaire. Les codes à taper sont sous chaque QR du PDF (r01-ancre, b01-ancre…).</p>
+    <p class="small muted" style="margin-top:12px">Le Carnet est dans l'onglet du bas.</p></div>
   <p><button class="dark" data-act="quit">Quitter le mode test</button></p>`;
 }
 
@@ -696,7 +691,7 @@ function outilsHtml() {
 }
 function perroquetHtml() {
   const t = S.me, tm = T();
-  if (!S.perroOpen) return `<div class="parch" style="text-align:center"><p class="kicker">Réservé au Perroquet</p><h2>${PERRO[t]}</h2><p>Les moussaillons regardent ailleurs. Arrr.</p><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code secret" aria-label="Code secret du Perroquet" style="max-width:200px;text-align:center"><button class="team">Ouvrir</button></form></div>`;
+  if (!S.perroOpen && !S.testMode) return `<div class="parch" style="text-align:center"><p class="kicker">Réservé au Perroquet</p><h2>${PERRO[t]}</h2><p>Les moussaillons regardent ailleurs. Arrr.</p><form id="pinForm" class="row" style="justify-content:center"><input id="pinIn" type="password" inputmode="numeric" placeholder="Code secret" aria-label="Code secret du Perroquet" style="max-width:200px;text-align:center"><button class="team">Ouvrir</button></form></div>`;
   const btn = (d, n) => `<button class="${d < 0 ? "dark" : ""}" data-coins="${d}">${n}</button>`;
   return `<div class="parch"><p class="kicker">Panneau secret</p><h2>${PERRO[t]}</h2>
     ${tm.gage ? `<div class="hint sol">${esc(tm.gage)}</div><button class="team" data-act="gage">Le breuvage est fini</button>` : `<p class="small muted">Aucun Cul sec en cours.</p>`}</div>
@@ -733,7 +728,7 @@ function drawQrs() {
 }
 let ovTimer;
 function overlays() {
-  const tm = S.me === "test" ? TS : T(), ov = $("#ov");
+  const tm = T(), ov = $("#ov");
   clearTimeout(ovTimer);
   if (tm && tm.frozenUntil > now()) {
     const s = Math.ceil((tm.frozenUntil - now()) / 1000), first = !ov.querySelector(".frozen");
@@ -741,7 +736,7 @@ function overlays() {
     ovTimer = setTimeout(overlays, 1000); return;
   }
   if (tm && tm.gage && !(S.tab === "perroquet" && S.perroOpen)) {
-    ov.innerHTML = `<div class="overlay"><div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Sort de l'adversaire</p><h2 style="font-size:44px">Cul sec !</h2><p>Finissez le breuvage avant de repartir. Entraide permise.</p><button class="team" ${S.me === "test" ? 'data-t="culsecok"' : 'data-tab="perroquet"'}>Le Perroquet valide</button></div></div>`; return;
+    ov.innerHTML = `<div class="overlay"><div class="parch"><div class="seal">${ICON.anchor}</div><p class="kicker">Sort de l'adversaire</p><h2 style="font-size:44px">Cul sec !</h2><p>Finissez le breuvage avant de repartir. Entraide permise.</p><button class="team" data-tab="perroquet">Le Perroquet valide</button></div></div>`; return;
   }
   ov.innerHTML = "";
 }
@@ -752,16 +747,18 @@ document.addEventListener("click", async (e) => {
   if (b.dataset.t) {
     const route = ROUTES[TS.team], lieu = route[TS.idx], key = TS.team + stage(TS.team, lieu, TS.unlocked[TS.team + "-" + lieu]).key, k = b.dataset.t;
     if (k === "go") TS.idx = +b.dataset.i;
-    if (k === "team") { TS.team = b.dataset.v; TS.idx = 0; }
+    if (k === "team") { S.me = TS.team = b.dataset.v; ls.set("bp-test-team", S.me); TS.idx = 0; }
     if (k === "next") TS.idx = Math.min(route.length - 1, TS.idx + 1);
     if (k === "prev") TS.idx = Math.max(0, TS.idx - 1);
     if (k === "hint") TS.lvl[key] = Math.min(3, (TS.lvl[key] || 0) + 1);
     if (k === "reset") { delete TS.unlocked[TS.team + "-" + lieu]; Object.keys(TS.lvl).forEach((x) => { if (x.startsWith(TS.team + lieu)) delete TS.lvl[x]; }); }
-    if (k === "boulet") TS.frozenUntil = now() + 10e3;
-    if (k === "culsec") TS.gage = CULSEC_TXT;
-    if (k === "culsecok") TS.gage = null;
-    render(); if (["go", "team", "next", "prev"].includes(k)) scrollTo(0, 0); return;
+    if (k === "boulet") { patch(S.me, { frozenUntil: now() + 10e3 }); return; }
+    if (k === "culsec") { patch(S.me, { gage: CULSEC_TXT }); return; }
+    if (k === "coins") { const cur = T() || freshTeam(); patch(S.me, { coins: cur.coins + 20 }); return; }
+    if (k === "sandbox") { (async () => { await S.store.set("teams/rouge", { ...freshTeam(), coins: 40 }); await S.store.set("teams/bleu", { ...freshTeam(), coins: 40 }); await S.store.set("game/meta", { attacksOff: false }); await S.store.set("game/butin", {}); toast("Partie d'essai remise à zéro (40 pièces chacun)."); })(); return; }
+        render(); if (["go", "team", "next", "prev"].includes(k)) scrollTo(0, 0); return;
   }
+  if (b.dataset.pick === "test") { ls.set("bp-team", "test"); location.reload(); return; }
   if (b.dataset.pick) { S.me = b.dataset.pick; ls.set("bp-team", S.me); S.tab = S.me === "test" ? "test" : "pont"; render(); if (S.pendingScan) { const c = S.pendingScan; S.pendingScan = null; scan(c); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.msg = null; render(); scrollTo(0, 0); return; }
   if (b.dataset.buy) return buyHint(+b.dataset.buy);
@@ -780,6 +777,7 @@ document.addEventListener("click", async (e) => {
   if (a === "blind") { const w = b.dataset.w, l = other(w); for (const [tt, n] of [[w, 20], [l, 10]]) { const cur = { ...freshTeam(), ...(S.teams[tt] || {}) }; await patch(tt, { coins: cur.coins + n }); } log(`Blind test : ${CAPT[w]} gagne 20 pièces, ${CAPT[l]} en reçoit 10.`); return toast("Pièces du blind test distribuées."); }
   if (a === "victoire") { await patch(t, { victoire: true }); log(`${CAPT[t]} a ouvert le coffre ! Le Rhum Sacré est à eux !`, t); S.tab = "pont"; return render(); }
   if (a === "lock") { S.perroOpen = false; return render(); }
+  if (a === "quit" && S.testMode) { ls.set("bp-team", ""); location.reload(); return; }
   if (a === "quit") { S.me = null; S.maitreOpen = false; ls.set("bp-team", ""); return render(); }
   if (a === "new") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer la remise à zéro"; return; } await S.store.set("teams/rouge", freshTeam()); await S.store.set("teams/bleu", freshTeam()); await S.store.set("game/meta", { attacksOff: false }); await S.store.set("game/butin", {}); log("Le Roi de la Mer a lancé une nouvelle partie !"); return; }
   if (a === "toggleAtk") { await S.store.set("game/meta", { attacksOff: !S.meta.attacksOff }); return; }
@@ -836,6 +834,7 @@ let started = false;
 const go = (store) => { if (started) return; started = true; start(store); };
 function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
 (async () => {
+  if (S.testMode) { const st = localStore("bp-test-v1"); go(st); if (!S.teams.rouge || !S.teams.rouge.coins) { await st.set("teams/rouge", { ...freshTeam(), ...(S.teams.rouge || {}), coins: (S.teams.rouge && S.teams.rouge.coins) || 40 }); await st.set("teams/bleu", { ...freshTeam(), ...(S.teams.bleu || {}), coins: (S.teams.bleu && S.teams.bleu.coins) || 40 }); } S.tab = "balade"; render(); return; }
   if (window.claude && window.claude.use) {
     const fallback = setTimeout(() => go(localStore()), 8000);
     try { const db = await window.claude.use("db"); clearTimeout(fallback); go(db ? dbStore(db) : localStore()); } catch (e) { clearTimeout(fallback); go(localStore()); }
